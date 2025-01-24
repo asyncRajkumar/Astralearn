@@ -11,7 +11,6 @@ import EducationSection from "../components/EducationSection";
 import ProfileHeader from "../components/ProfileHeader";
 import CourseSection from "../components/profileComponents/CourseSection";
 import FollowersSection from "../components/profileComponents/FollowersSection";
-import FriendsSection from "../components/profileComponents/FriendsSection";
 import MentorSection from "../components/profileComponents/MentorSection";
 import SeekerNavBar from "../components/seeker/SeekerNavBar";
 import SkillsSection from "../components/seeker/SkillsSection";
@@ -164,7 +163,6 @@ const SeekerProfilePage = () => {
 	  </>
 
 	  }
-      {activeNav === "friends" && <FriendsSection userData={dummyUserData} />}
       {activeNav === "followers" && <FollowersSection userData={dummyUserData} />}
       {activeNav === "mentors" && <MentorSection userData={dummyUserData} />}
       {activeNav === "courses" && <CourseSection />}

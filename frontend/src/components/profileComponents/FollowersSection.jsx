@@ -1,24 +1,28 @@
-const FollowersSection = ({ userData }) => {
+import { Link } from "react-router-dom";
+
+const FollowersSection = ({userData}) => {
+    const connections=userData.connections;
   return (
     <div>
       <h2 className="text-xl font-bold mb-4">Followers</h2>
-      {userData.followers?.length > 0 ? (
+      {connections?.length > 0 ? (
         <ul className="space-y-2">
-          {userData.followers.map((follower) => (
-            <li
-              key={follower.id}
-              className="p-2 bg-white rounded shadow flex items-center"
+          {connections.map((connection) => (
+            <Link
+              to={`/profile/${connection.username}`}
+              key={connection._id}
+              className="p-2 bg-white rounded shadow flex items-center cursor-pointer"
             >
               <img
-                src={follower.avatar}
-                alt={follower.name}
+                src={connection.profilePicture}
+                alt={connection.name}
                 className="w-10 h-10 rounded-full mr-3"
               />
               <div>
-                <span className="font-semibold">{follower.name}</span>
-                <p className="text-sm text-gray-600">{follower.type}</p>
+                <span className="font-semibold">{connection.name}</span>
+                <p className="text-sm text-gray-600">{connection.headline}</p>
               </div>
-            </li>
+            </Link>
           ))}
         </ul>
       ) : (

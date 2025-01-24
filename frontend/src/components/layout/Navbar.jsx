@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, Home, LogOut, User, Users } from "lucide-react";
+import { Bell, CalendarClock, Home, LogOut, User, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { axiosInstance } from "../../lib/axios";
 
@@ -56,6 +56,10 @@ const Navbar = () => {
 											{unreadConnectionRequestsCount}
 										</span>
 									)}
+								</Link>
+								<Link to={"/events"} className='text-neutral flex flex-col items-center'>
+									<CalendarClock size={20} />
+									<span className='text-xs hidden md:block'>Events</span>
 								</Link>
 								<Link to='/notifications' className='text-neutral flex flex-col items-center relative'>
 									<Bell size={20} />

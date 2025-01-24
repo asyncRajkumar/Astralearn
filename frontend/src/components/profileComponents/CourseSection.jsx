@@ -1,13 +1,51 @@
+import axios from 'axios';
 import { Pencil, PlusCircle, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const CourseForm = ({ onSubmit, onCancel, initialData, isEditing }) => {
   const [formData, setFormData] = useState(initialData);
-
-  const handleSubmit = (e) => {
+  console.log("initial data :",initialData)
+  const handleSubmit = async(e) => {
     e.preventDefault();
+    const {name,duration,fee,description}=formData;
+    if(!name.trim() || !duration.trim() || !fee.trim() || !description.trim()){
+      return alert('All field are required');
+    }
+    const res=await axios.post('http://localhost:5000/api/v1/users/addCourse',formData,{withCredentials:true});
+    console.log("add course res :",res);
+    if(res){
+      onCancel();
+      onSubmit(res.data?.newCourse);
+      setFormData(initialData);
+    }
     onSubmit(formData);
   };
+
+  const handleSaveChanges=async(e)=>{
+      e.preventDefault();
+      try {
+        const {name,duration,fee,description}=formData;
+        if(!name.trim() || !duration.trim() || !fee.trim() || !description.trim()){
+          return alert('All field are required');
+        }
+        const res=await axios.post('http://localhost:5000/api/v1/users/updateCourse',{...formData,courseId:initialData._id},{withCredentials:true});
+        console.log("add course res :",res);
+        if(res){
+          onCancel();
+          onSubmit(res.data?.updatedCourse);
+          setFormData({
+            name: "",
+            duration: "",
+            fee: "",
+            isOnline: false,
+            description: ""
+          });
+        }
+      onSubmit(formData);
+      } catch (error) {
+        console.log("handleSaveChanges error:",error);
+      }
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -74,37 +112,28 @@ const CourseForm = ({ onSubmit, onCancel, initialData, isEditing }) => {
         >
           Cancel
         </button>
-        <button
-          type="submit"
+        {
+          isEditing ?<button
+          onClick={handleSaveChanges}
           className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          {isEditing ? 'Save Changes' : 'Add Course'}
-        </button>
+           Save Changes
+        </button>:
+           <button
+           type="submit"
+           className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+         >
+          Add Course
+          </button>
+
+        }
       </div>
     </form>
   );
 };
 
-const CourseSection = () => {
-  const [courses, setCourses] = useState([
-    {
-      id: 1,
-      name: "Introduction to Web Development",
-      duration: "12 weeks",
-      fee: "12 thousand roppes",
-      isOnline: true,
-      description: "Learn the fundamentals of web development including HTML, CSS, and JavaScript. Perfect for beginners."
-    },
-    {
-      id: 1,
-      name: "Introduction to Web Development",
-      duration: "12 weeks",
-      fee: "12 thousand roppes",
-      isOnline: true,
-      description: "Learn the fundamentals of web development including HTML, CSS, and JavaScript. Perfect for beginners."
-    }
-  ]);
-
+const CourseSection = ({userData, isOwnProfile}) => {
+  const [courses, setCourses] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
@@ -115,40 +144,66 @@ const CourseSection = () => {
     isOnline: false,
     description: ""
   };
+  
+  const getAllCourses=async()=>{
+    try {
+      const res=await axios.get(`http://localhost:5000/api/v1/users/allCourses/${userData._id}`,{withCredentials:true});
+      setCourses(res?.data?.courses);
+      console.log("getAllCourses :",res);
+    } catch (error) {
+      console.log("getAllCourses Error :",error)
+    }
+  }
 
-  const handleAddCourse = (formData) => {
-    setCourses([...courses, { ...formData, id: courses.length + 1 }]);
-    setIsModalOpen(false);
+  const handleAddCourse = async(formData) => {
+      setCourses([...courses, { ...formData }]);
+      setIsModalOpen(false);
+    
   };
 
   const handleEditCourse = (formData) => {
     setCourses(courses.map(course => 
-      course.id === editingId ? { ...formData, id: editingId } : course
+      course._id === editingId ? { ...formData} : course
     ));
     setEditingId(null);
   };
 
   const startEdit = (course) => {
-    setEditingId(course.id);
+    setEditingId(course._id);
   };
 
-  const deleteCourse = (id) => {
+  const deleteCourse = async(id) => {
     if (window.confirm('Are you sure you want to delete this course?')) {
-      setCourses(courses.filter(course => course.id !== id));
+      try {
+        const res=await axios.post('http://localhost:5000/api/v1/users/deleteCourse',{courseId:id},{withCredentials:true});
+        if(res){
+          setCourses(courses.filter(course => course._id !== id));
+        }
+      } catch (error) {
+        console.log("getAllCourses Error :",error)
+      }
     }
   };
+
+  useEffect(()=>{
+     getAllCourses();
+  },[])
 
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-900">Courses</h2>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <PlusCircle className="w-4 h-4" />
-          Add Course
-        </button>
+        {
+          userData.type==='Provider' && (
+            <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <PlusCircle className="w-4 h-4" />
+            Add Course
+          </button>
+          )
+        }
       </div>
 
       {/* Modal */}
@@ -174,9 +229,9 @@ const CourseSection = () => {
         </div>
       )}
 
-        {courses.map((course) => (
-          <div key={course.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
-            {editingId === course.id ? (
+        {courses?.map((course) => (
+          <div key={course._id} className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+            {editingId === course._id ? (
               <div className="p-4">
                 <CourseForm
                   onSubmit={handleEditCourse}
@@ -193,20 +248,25 @@ const CourseSection = () => {
                       <h3 className="text-lg font-semibold text-gray-900">{course.name}</h3>
                       <p className="text-sm text-gray-600">Duration: {course.duration}</p>
                     </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => startEdit(course)}
-                        className="p-1 text-gray-500 hover:text-blue-600"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => deleteCourse(course.id)}
-                        className="p-1 text-gray-500 hover:text-red-600"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                    {
+                      (isOwnProfile && userData.type==='Provider') && (
+                        <div className="flex gap-2">
+                        <button
+                          onClick={() => startEdit(course)}
+                          className="p-1 text-gray-500 hover:text-blue-600"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => deleteCourse(course._id)}
+                          className="p-1 text-gray-500 hover:text-red-600"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      )
+                    }
+
                   </div>
                 </div>
                 <div className="p-4">
