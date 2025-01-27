@@ -1,15 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import {
-    Calendar,
-    CheckCircle2,
-    Link as LinkIcon,
-    Loader2,
-    MapPin,
-    Share2,
-    Star,
-    UserPlus,
-    Users
+  Calendar,
+  CheckCircle2,
+  Link as LinkIcon,
+  Loader2,
+  MapPin,
+  Share2,
+  Star,
+  UserPlus,
+  Users
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -36,7 +36,7 @@ const EventDetail = () => {
         setIsJoined(res.data?.event.participants?.some(p => p._id === authUser._id));
       }
     } catch (error) {
-      console.error("Event Detail Error:", error);
+      console.error(error);
     } finally {
       setIsLoading(false);
     }
@@ -96,7 +96,7 @@ const EventDetail = () => {
       <div className="relative">
         {eventData.coverImage && (
           <div 
-            className="w-full h-80 bg-cover bg-center rounded-2xl mb-6 shadow-lg"
+            className="w-full h-80 bg-cover bg-center rounded-2xl shadow-lg"
             style={{ backgroundImage: `url(${eventData.coverImage})`, backgroundRepeat:'none'}}
           >
             <div className="absolute top-4 right-4 flex space-x-3">
@@ -118,8 +118,8 @@ const EventDetail = () => {
         )}
 
         {/* Event Main Details */}
-        <div className="bg-white rounded-2xl px-2 py-6 sm:p-6 shadow-md mt-16 relative">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">{eventData.eventName}</h1>
+        <div className="bg-white rounded-t-2xl px-2 py-6 sm:p-6 shadow-md mt-4 relative">
+          <h1 className="text-lg font-bold text-gray-900 mb-2">{eventData.eventName}</h1>
           <div className="flex items-center text-gray-600 mb-4">
             <span>Hosted by <span className="font-semibold">{eventData.hostName}</span></span>
           </div>
@@ -162,7 +162,7 @@ const EventDetail = () => {
       </div>
 
         {/* Event Description */}
-    { eventData.description && <div className="bg-white px-2 py-6 sm:p-6 rounded-2xl shadow-md mb-2">
+    { eventData.description && <div className="bg-white px-2 py-6 sm:p-6 rounded-b-2xl shadow-md mb-2">
           <h2 className="text-xl font-semibold mb-4 text-gray-800">Event Description</h2>
           <p className="text-gray-600 leading-relaxed">{eventData.description}</p>
 

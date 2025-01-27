@@ -1,5 +1,4 @@
 import express from "express";
-import { protectRoute } from "../middleware/auth.middleware.js";
 import {
 	acceptConnectionRequest,
 	getConnectionRequests,
@@ -9,6 +8,8 @@ import {
 	removeConnection,
 	sendConnectionRequest,
 } from "../controllers/connection.controller.js";
+import { protectRoute } from "../middleware/auth.middleware.js";
+import { getAllLiveUsers } from "../socket/socket.js";
 
 const router = express.Router();
 
@@ -19,6 +20,7 @@ router.put("/reject/:requestId", protectRoute, rejectConnectionRequest);
 router.get("/requests", protectRoute, getConnectionRequests);
 // Get all connections for a user
 router.get("/", protectRoute, getUserConnections);
+router.get("/onlineConnection", protectRoute, getAllLiveUsers);
 router.delete("/:userId", protectRoute, removeConnection);
 router.get("/status/:userId", protectRoute, getConnectionStatus);
 

@@ -14,7 +14,6 @@ import NetworkPage from "./pages/NetworkPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import PostPage from "./pages/PostPage";
 import ProfilePage from "./pages/ProfilePage";
-import SeekerProfilePage from "./pages/SeekerProfilePage";
 import { useSocket } from "./SocketProvider";
 
 function App() {
@@ -40,7 +39,6 @@ function App() {
 		},
 	});
 
-	console.log("User Data :",authUser);
 
 	if (isLoading) return null;
 
@@ -57,7 +55,7 @@ function App() {
 					<Route path='/event/:eventId' element={authUser  ? <EventDetail /> : <Navigate to={"/login"} />} />
 					<Route path='/post/:postId' element={authUser  ? <PostPage /> : <Navigate to={"/login"} />} />
 					<Route path='/profile/:username' element={authUser  ? <ProfilePage /> : <Navigate to={"/login"} />} />
-					<Route path='/profile/seeker/:username' element={authUser  ? <SeekerProfilePage /> : <Navigate to={"/login"} />} />
+					<Route path='/profile/seeker/:username' element={authUser  ? <ProfilePage /> : <Navigate to={"/login"} />} />
 					{/* <Route path='/profile/connections' element={authUser  ? <SeekerProfilePage /> : <Navigate to={"/login"} />} /> */}
 			</Route>
 			<Route path="/landingpage" element={<LandingPage/>}/>

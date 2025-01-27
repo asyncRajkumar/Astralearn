@@ -7,11 +7,11 @@ import toast from "react-hot-toast";
 import AboutSection from "../components/AboutSection";
 import ChatRoom from "../components/ChatRoom";
 import EducationSection from "../components/EducationSection";
-import ProfileHeader from "../components/ProfileHeader";
-import ProfileNavbar from "../components/ProfileNavbar";
 import CourseSection from "../components/profileComponents/CourseSection";
 import FollowersSection from "../components/profileComponents/FollowersSection";
-import SkillsSection from "../components/seeker/SkillsSection";
+import ProfileHeader from "../components/profileComponents/ProfileHeader";
+import ProfileNavbar from "../components/profileComponents/ProfileNavbar";
+import SkillsSection from "../components/profileComponents/SkillsSection";
 
 
 const ProfilePage = () => {
@@ -48,8 +48,9 @@ const ProfilePage = () => {
     updateProfile(updatedData);
   };
 
+
   return (
-    <div className="max-w-4xl mx-auto p-4">
+    <div className="max-w-4xl mx-auto sm:p-4">
       <ProfileHeader userData={userData} isOwnProfile={isOwnProfile} onSave={handleSave} />
       <hr className="border-b-2 border-slate-950" />
       <ProfileNavbar

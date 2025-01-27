@@ -57,10 +57,9 @@ export const signup = async (req, res) => {
 		try {
 			await sendWelcomeEmail(user.email, user.name, profileUrl);
 		} catch (emailError) {
-			console.error("Error sending welcome Email", emailError);
+			console.log('')
 		}
 	} catch (error) {
-		console.log("Error in signup: ", error);
 		res.status(500).json({ message: "Internal server error" });
 	}
 };
@@ -104,7 +103,9 @@ export const logout = (req, res) => {
 
 export const getCurrentUser = async (req, res) => {
 	try {
-		res.json(req.user);
+		const userData=await User.findById({_id:req.user._id}).select('-password').populate('connections', '-password');
+		// res.json(req.user);
+		res.json(userData);
 	} catch (error) {
 		console.error("Error in getCurrentUser controller:", error);
 		res.status(500).json({ message: "Server error" });

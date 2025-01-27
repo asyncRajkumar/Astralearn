@@ -12,7 +12,6 @@ const SignUpForm = () => {
 	const [password, setPassword] = useState("");
     
 	const {type}=useParams();
-	console.log("Type:",type);
 	const queryClient = useQueryClient();
 
 	const { mutate: signUpMutation, isLoading } = useMutation({

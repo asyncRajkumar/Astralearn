@@ -112,7 +112,7 @@ const EventCard = ({ event,authUser,setEventData,setShowAddEvent,setEventStatus,
       ) : (
         <button
           onClick={() => joinEvent(event._id, true)}
-          className="bg-red-400 hover:bg-red-500 text-white py-2 w-1/2 rounded-md"
+          className="bg-red-500 hover:bg-red-600 text-white py-2 w-1/2 rounded-md"
         >
           Join Event
         </button>

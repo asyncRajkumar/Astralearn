@@ -52,15 +52,7 @@ const userSchema = new mongoose.Schema(
 				endYear: Number,
 			},
 		],
-		courses:[
-            {
-				name:String,
-				duration:String,
-				fee:String,
-				isOnline:Boolean,
-				description:String
-			}
-		],
+		courses:[{type:mongoose.Schema.Types.ObjectId,ref:'Course'}],
 		connections: [
 			{
 				type: mongoose.Schema.Types.ObjectId,

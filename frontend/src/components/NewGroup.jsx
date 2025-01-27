@@ -37,13 +37,12 @@ const NewGroup = ({ connections, setOpenNewGroupSelector }) => {
         users: userIds
       }, { withCredentials: true });
       
-      console.log("handleCreateGroup Response :",response);
       if (response.data) {
         setOpenNewGroupSelector(false);
       }
     } catch (error) {
       setError('Failed to create group. Please try again.');
-      console.error('Create group error:', error);
+      console.log(error);
     }
   };
 
