@@ -12,6 +12,7 @@ const SignUpForm = () => {
 	const [password, setPassword] = useState("");
     
 	const {type}=useParams();
+	console.log("Type:",type);
 	const queryClient = useQueryClient();
 
 	const { mutate: signUpMutation, isLoading } = useMutation({
@@ -67,7 +68,8 @@ const SignUpForm = () => {
 				className='input input-bordered w-full'
 				required
 			/>
-
+		   <p className="p text-center">By clicking Continue to join or sign in, you agree to EduVerse’s <span className="text-[#110CF6] font-bold cursor-pointer">User Agreement , Privacy Policy</span>, and <span className="text-[#110CF6] font-bold cursor-pointer">Cookie Policy.</span></p>
+            
 			<button type='submit' disabled={isLoading} className='btn btn-primary w-full text-white'>
 				{isLoading ? <Loader className='size-5 animate-spin' /> : "Agree & Join"}
 			</button>

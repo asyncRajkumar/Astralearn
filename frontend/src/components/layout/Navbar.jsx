@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CalendarClock, Home, LogOut, User, Users } from "lucide-react";
+import { Bell, LogOut, User } from "lucide-react";
 import { Link } from "react-router-dom";
+import homeIcon from "../../../public/homeIcon.png";
+import logo from "../../../public/Logo.png";
+import msgIcon from "../../../public/messageIcon.png";
+import peopleIcon from "../../../public/Rectangle2.png";
+
+
 import { axiosInstance } from "../../lib/axios";
 
 const Navbar = () => {
@@ -35,18 +41,18 @@ const Navbar = () => {
 				<div className='flex justify-between items-center py-3'>
 					<div className='flex items-center space-x-4'>
 						<Link to='/'>
-							<img className='h-8 rounded' src='/small-logo.png' alt='LinkedIn' />
+							<img src={logo} className='h-6 sm:h-8 rounded' alt='AstraLearn' />
 						</Link>
 					</div>
 					<div className='flex items-center gap-2 md:gap-6'>
 						{authUser ? (
 							<>
 								<Link to={"/"} className='text-neutral flex flex-col items-center'>
-									<Home size={20} />
+								    <img src={homeIcon} className="size-8"/>
 									<span className='text-xs hidden md:block'>Home</span>
 								</Link>
 								<Link to='/network' className='text-neutral flex flex-col items-center relative'>
-									<Users size={20} />
+								    <img src={peopleIcon} className="size-8"/>
 									<span className='text-xs hidden md:block'>My Network</span>
 									{unreadConnectionRequestsCount > 0 && (
 										<span
@@ -57,9 +63,9 @@ const Navbar = () => {
 										</span>
 									)}
 								</Link>
-								<Link to={"/events"} className='text-neutral flex flex-col items-center'>
-									<CalendarClock size={20} />
-									<span className='text-xs hidden md:block'>Events</span>
+								<Link to={"/messages"} className='text-neutral flex flex-col items-center'>
+									<img src={msgIcon} className="w-8"/>
+									<span className='text-xs hidden md:block'>Messages</span>
 								</Link>
 								<Link to='/notifications' className='text-neutral flex flex-col items-center relative'>
 									<Bell size={20} />
@@ -93,7 +99,7 @@ const Navbar = () => {
 								<Link to='/login' className='btn btn-ghost'>
 									Sign In
 								</Link>
-								<Link to='/landingpage' className='btn btn-primary'>
+								<Link to='/type' className='btn btn-primary'>
 									Join now
 								</Link>
 							</>

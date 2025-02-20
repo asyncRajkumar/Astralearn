@@ -36,7 +36,7 @@ const EventDetail = () => {
         setIsJoined(res.data?.event.participants?.some(p => p._id === authUser._id));
       }
     } catch (error) {
-      console.error(error);
+      console.error("Event Detail Error:", error);
     } finally {
       setIsLoading(false);
     }

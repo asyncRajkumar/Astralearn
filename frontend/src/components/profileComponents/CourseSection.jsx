@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 const CourseForm = ({ onSubmit, onCancel, initialData, isEditing }) => {
   const [formData, setFormData] = useState(initialData);
+  console.log("initial data :",initialData)
   const handleSubmit = async(e) => {
     e.preventDefault();
     const {name,duration,fee,description}=formData;
@@ -11,6 +12,7 @@ const CourseForm = ({ onSubmit, onCancel, initialData, isEditing }) => {
       return alert('All field are required');
     }
     const res=await axios.post('http://localhost:5000/api/v1/users/addCourse',formData,{withCredentials:true});
+    console.log("add course res :",res);
     if(res){
       onCancel();
       onSubmit(res.data?.newCourse);
@@ -27,6 +29,7 @@ const CourseForm = ({ onSubmit, onCancel, initialData, isEditing }) => {
           return alert('All field are required');
         }
         const res=await axios.post('http://localhost:5000/api/v1/users/updateCourse',{...formData,courseId:initialData._id},{withCredentials:true});
+        console.log("add course res :",res);
         if(res){
           onCancel();
           onSubmit(res.data?.updatedCourse);
@@ -40,7 +43,7 @@ const CourseForm = ({ onSubmit, onCancel, initialData, isEditing }) => {
         }
       onSubmit(formData);
       } catch (error) {
-        console.log(error);
+        console.log("handleSaveChanges error:",error);
       }
   }
 
@@ -146,8 +149,9 @@ const CourseSection = ({userData, isOwnProfile}) => {
     try {
       const res=await axios.get(`http://localhost:5000/api/v1/users/allCourses/${userData._id}`,{withCredentials:true});
       setCourses(res?.data?.courses);
+      console.log("getAllCourses :",res);
     } catch (error) {
-      console.log(error)
+      console.log("getAllCourses Error :",error)
     }
   }
 
@@ -176,7 +180,7 @@ const CourseSection = ({userData, isOwnProfile}) => {
           setCourses(courses.filter(course => course._id !== id));
         }
       } catch (error) {
-        console.log(error)
+        console.log("getAllCourses Error :",error)
       }
     }
   };

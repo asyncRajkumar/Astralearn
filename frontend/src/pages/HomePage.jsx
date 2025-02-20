@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Users } from "lucide-react";
+import MessagesList from "../components/MessagesList";
 import Post from "../components/Post";
 import PostCreation from "../components/PostCreation";
 import RecommendedUser from "../components/RecommendedUser";
@@ -25,8 +26,11 @@ const HomePage = () => {
 		},
 	});
 
+	console.log("posts", posts);
+
 	return (
 		<div className='grid grid-cols-1 lg:grid-cols-4 gap-6'>
+			<MessagesList/>
 			<div className='hidden lg:block lg:col-span-1'>
 				<Sidebar user={authUser} />
 			</div>

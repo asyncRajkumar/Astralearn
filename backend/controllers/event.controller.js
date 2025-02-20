@@ -27,6 +27,7 @@ const createEvent = async (req, res) => {
 
     res.status(201).json({status:"success",message:"Event added successfully",event: savedEvent});
   } catch (error) {
+    console.log("createEvent :",error.message);
     res.status(500).json({status:'error',message:'Internal server error'});
   }
 };
@@ -44,6 +45,7 @@ const updateEvent = async (req, res) => {
 
     res.status(201).json({status:"success",message:"Event Updated successfully",event: event});
   } catch (error) {
+    console.log("updateEvent :",error.message);
     res.status(500).json({status:'error',message:'Internal server error'});
   }
 };
@@ -101,6 +103,10 @@ const joinEvent = async (req, res) => {
       // Add the user to the participants list
       event.participants.push(req.user._id);
 
+      // Uncomment if maxParticipants is required
+      // if (event.participants.length > event.maxParticipants) {
+      //   return res.status(400).json({ message: 'Event is full' });
+      // }
       const savedEvent = await event.save();
       return res.status(201).json({status: 'success',message: 'You have successfully joined this event',event: savedEvent,});
     }

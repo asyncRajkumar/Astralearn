@@ -32,6 +32,8 @@ if (process.env.NODE_ENV !== "production") {
 app.use(express.json({ limit: "5mb" })); // parse JSON request bodies
 app.use(cookieParser());
 
+console.log(__dirname);
+
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/posts", postRoutes);
@@ -41,14 +43,19 @@ app.use("/api/v1/connections", connectionRoutes);
 app.use("/api/v1/chat", chatRoutes);
 app.use("/api/v1/message", messageRoutes);
 
+app.use(express.static(path.join(__dirname,"/frontend/dist")));
 
-if (process.env.NODE_ENV === "production") {
-	app.use(express.static(path.join(__dirname, "/frontend/dist")));
+app.get('*',(req,res)=>{
+	res.sendFile(path.resolve(__dirname,"frontend","dist","index.html")); 
+})
 
-	app.get("*", (req, res) => {
-		res.sendFile(path.resolve(__dirname, "frontend", "dist", "index.html"));
-	});
-}
+// if (process.env.NODE_ENV === "production") {
+// 	app.use(express.static(path.join(__dirname, "/frontend/dist")));
+
+// 	app.get("*", (req, res) => {
+// 		res.sendFile(path.resolve(__dirname, "frontend", "dist", "index.html"));
+// 	});
+// }
 
 server.listen(PORT, () => {
 	console.log(`Server running on port ${PORT}`);

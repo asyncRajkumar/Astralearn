@@ -15,6 +15,7 @@ const io=new Server(server,{
 const connectedUsers=new Map();
 
 const getSocketUsers=(users)=>{
+    console.log("connectedUsers :",connectedUsers.keys());
    
    const chatUsers = Array.from(connectedUsers).filter(([key, value]) =>
     users.some(user => user._id === key)

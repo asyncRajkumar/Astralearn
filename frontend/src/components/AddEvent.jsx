@@ -1,3 +1,332 @@
+// import { useState } from 'react';
+
+// const dummyEvents = [
+//     {
+//       _id: '1',
+//       title: 'Advanced JavaScript Workshop',
+//       description: 'Deep dive into modern JavaScript features, async programming, and best practices.',
+//       type: 'CLASS',
+//       host: { name: 'John Doe', email: 'john@example.com' },
+//       startTime: '2025-02-01T10:00:00.000Z',
+//       duration: 120,
+//       maxParticipants: 30,
+//       participants: Array(20).fill({ user: { name: 'Student' } }),
+//       status: 'SCHEDULED',
+//       meetingLink: 'https://zoom.us/j/123456789'
+//     },
+//     {
+//       _id: '2',
+//       title: 'React Fundamentals Q&A',
+//       description: 'Interactive Q&A session covering React hooks, state management, and component patterns.',
+//       type: 'QA_SESSION',
+//       host: { name: 'Jane Smith', email: 'jane@example.com' },
+//       startTime: '2025-02-03T15:00:00.000Z',
+//       duration: 90,
+//       maxParticipants: 50,
+//       participants: Array(35).fill({ user: { name: 'Student' } }),
+//       status: 'SCHEDULED',
+//       meetingLink: 'https://zoom.us/j/987654321'
+//     },
+//     {
+//       _id: '3',
+//       title: 'Database Design Seminar',
+//       description: 'Learn about database normalization, indexing strategies, and performance optimization.',
+//       type: 'SEMINAR',
+//       host: { name: 'Mike Wilson', email: 'mike@example.com' },
+//       startTime: '2025-02-05T13:00:00.000Z',
+//       duration: 180,
+//       maxParticipants: 100,
+//       participants: Array(75).fill({ user: { name: 'Student' } }),
+//       status: 'SCHEDULED',
+//       meetingLink: 'https://zoom.us/j/456789123'
+//     },
+//     {
+//       _id: '4',
+//       title: 'Web Security Best Practices',
+//       description: 'Comprehensive overview of web security, common vulnerabilities, and protection strategies.',
+//       type: 'CLASS',
+//       host: { name: 'Sarah Brown', email: 'sarah@example.com' },
+//       startTime: '2025-02-07T11:00:00.000Z',
+//       duration: 150,
+//       maxParticipants: 40,
+//       participants: Array(38).fill({ user: { name: 'Student' } }),
+//       status: 'SCHEDULED',
+//       meetingLink: 'https://zoom.us/j/741852963'
+//     },
+//     {
+//       _id: '5',
+//       title: 'DevOps Fundamentals',
+//       description: 'Introduction to CI/CD, containerization, and cloud deployment strategies.',
+//       type: 'SEMINAR',
+//       host: { name: 'Alex Johnson', email: 'alex@example.com' },
+//       startTime: '2025-02-10T14:00:00.000Z',
+//       duration: 240,
+//       maxParticipants: 60,
+//       participants: Array(45).fill({ user: { name: 'Student' } }),
+//       status: 'SCHEDULED',
+//       meetingLink: 'https://zoom.us/j/369258147'
+//     }
+//   ];
+
+// const AddEvent = ({ onClose, onEventAdded }) => {
+//   const [formData, setFormData] = useState({
+//     title: '',
+//     description: '',
+//     type: 'CLASS',
+//     startTime: '',
+//     duration: '',
+//     maxParticipants: '',
+//   });
+
+//   const [errors, setErrors] = useState({});
+//   const [loading, setLoading] = useState(false);
+
+//   const validateForm = () => {
+//     const newErrors = {};
+//     if (!formData.title.trim()) {
+//       newErrors.title = 'Title is required';
+//     }
+//     if (!formData.description.trim()) {
+//       newErrors.description = 'Description is required';
+//     }
+//     if (!formData.startTime) {
+//       newErrors.startTime = 'Start time is required';
+//     } else {
+//       const selectedDate = new Date(formData.startTime);
+//       if (selectedDate < new Date()) {
+//         newErrors.startTime = 'Start time cannot be in the past';
+//       }
+//     }
+//     if (!formData.duration || formData.duration <= 0) {
+//       newErrors.duration = 'Valid duration is required';
+//     }
+//     if (!formData.maxParticipants || formData.maxParticipants <= 0) {
+//       newErrors.maxParticipants = 'Valid maximum participants is required';
+//     }
+//     return newErrors;
+//   };
+
+//   const handleInputChange = (e) => {
+//     const { name, value } = e.target;
+//     setFormData(prev => ({
+//       ...prev,
+//       [name]: value
+//     }));
+//     // Clear error when user starts typing
+//     if (errors[name]) {
+//       setErrors(prev => ({
+//         ...prev,
+//         [name]: ''
+//       }));
+//     }
+//   };
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+//     const newErrors = validateForm();
+    
+//     if (Object.keys(newErrors).length > 0) {
+//       setErrors(newErrors);
+//       return;
+//     }
+
+//     setLoading(true);
+
+//     try {
+//       // For dummy data implementation
+//       const newEvent = {
+//         _id: String(dummyEvents.length + 1),
+//         ...formData,
+//         status: 'SCHEDULED',
+//         host: {
+//           name: 'Current Teacher',
+//           email: 'teacher@example.com'
+//         },
+//         participants: [],
+//         meetingLink: `https://zoom.us/j/${Math.random().toString().slice(2, 11)}`
+//       };
+
+//       // If using real API:
+//       // const response = await axios.post('/api/events', formData);
+//       // onEventAdded(response.data);
+
+//       onEventAdded(newEvent);
+//       onClose();
+//     } catch (error) {
+//       setErrors({
+//         submit: 'Failed to create event. Please try again.'
+//       });
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   return (
+//     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+//       <div className="bg-white rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+//         <div className="flex justify-between items-center mb-6">
+//           <h2 className="text-2xl font-bold text-gray-800">Create New Event</h2>
+//           <button
+//             onClick={onClose}
+//             className="text-gray-500 hover:text-gray-700"
+//           >
+//             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+//               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+//             </svg>
+//           </button>
+//         </div>
+
+//         <form onSubmit={handleSubmit} className="space-y-6">
+//           {/* Title Input */}
+//           <div>
+//             <label className="block text-sm font-medium text-gray-700 mb-1">
+//               Title
+//             </label>
+//             <input
+//               type="text"
+//               name="title"
+//               value={formData.title}
+//               onChange={handleInputChange}
+//               className={`w-full px-3 py-2 border rounded-md ${
+//                 errors.title ? 'border-red-500' : 'border-gray-300'
+//               } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+//               placeholder="Enter event title"
+//             />
+//             {errors.title && (
+//               <p className="mt-1 text-sm text-red-500">{errors.title}</p>
+//             )}
+//           </div>
+
+//           {/* Description Input */}
+//           <div>
+//             <label className="block text-sm font-medium text-gray-700 mb-1">
+//               Description
+//             </label>
+//             <textarea
+//               name="description"
+//               value={formData.description}
+//               onChange={handleInputChange}
+//               rows="4"
+//               className={`w-full px-3 py-2 border rounded-md ${
+//                 errors.description ? 'border-red-500' : 'border-gray-300'
+//               } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+//               placeholder="Enter event description"
+//             />
+//             {errors.description && (
+//               <p className="mt-1 text-sm text-red-500">{errors.description}</p>
+//             )}
+//           </div>
+
+//           {/* Event Type Select */}
+//           <div>
+//             <label className="block text-sm font-medium text-gray-700 mb-1">
+//               Event Type
+//             </label>
+//             <select
+//               name="type"
+//               value={formData.type}
+//               onChange={handleInputChange}
+//               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+//             >
+//               <option value="CLASS">Class</option>
+//               <option value="SEMINAR">Seminar</option>
+//               <option value="QA_SESSION">Q&A Session</option>
+//             </select>
+//           </div>
+
+//           {/* DateTime Input */}
+//           <div>
+//             <label className="block text-sm font-medium text-gray-700 mb-1">
+//               Start Time
+//             </label>
+//             <input
+//               type="datetime-local"
+//               name="startTime"
+//               value={formData.startTime}
+//               onChange={handleInputChange}
+//               className={`w-full px-3 py-2 border rounded-md ${
+//                 errors.startTime ? 'border-red-500' : 'border-gray-300'
+//               } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+//             />
+//             {errors.startTime && (
+//               <p className="mt-1 text-sm text-red-500">{errors.startTime}</p>
+//             )}
+//           </div>
+
+//           {/* Duration Input */}
+//           <div>
+//             <label className="block text-sm font-medium text-gray-700 mb-1">
+//               Duration (minutes)
+//             </label>
+//             <input
+//               type="number"
+//               name="duration"
+//               value={formData.duration}
+//               onChange={handleInputChange}
+//               min="1"
+//               className={`w-full px-3 py-2 border rounded-md ${
+//                 errors.duration ? 'border-red-500' : 'border-gray-300'
+//               } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+//               placeholder="Enter duration in minutes"
+//             />
+//             {errors.duration && (
+//               <p className="mt-1 text-sm text-red-500">{errors.duration}</p>
+//             )}
+//           </div>
+
+//           {/* Max Participants Input */}
+//           <div>
+//             <label className="block text-sm font-medium text-gray-700 mb-1">
+//               Maximum Participants
+//             </label>
+//             <input
+//               type="number"
+//               name="maxParticipants"
+//               value={formData.maxParticipants}
+//               onChange={handleInputChange}
+//               min="1"
+//               className={`w-full px-3 py-2 border rounded-md ${
+//                 errors.maxParticipants ? 'border-red-500' : 'border-gray-300'
+//               } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+//               placeholder="Enter maximum number of participants"
+//             />
+//             {errors.maxParticipants && (
+//               <p className="mt-1 text-sm text-red-500">{errors.maxParticipants}</p>
+//             )}
+//           </div>
+
+//           {/* Error Message */}
+//           {errors.submit && (
+//             <div className="text-red-500 text-sm">{errors.submit}</div>
+//           )}
+
+//           {/* Form Actions */}
+//           <div className="flex justify-end space-x-4">
+//             <button
+//               type="button"
+//               onClick={onClose}
+//               className="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500"
+//             >
+//               Cancel
+//             </button>
+//             <button
+//               type="submit"
+//               disabled={loading}
+//               className={`px-4 py-2 text-white bg-blue-500 rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+//                 loading ? 'opacity-50 cursor-not-allowed' : ''
+//               }`}
+//             >
+//               {loading ? 'Creating...' : 'Create Event'}
+//             </button>
+//           </div>
+//         </form>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default AddEvent
+
 import axios from 'axios';
 import {
   Calendar,
@@ -12,6 +341,20 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+
+// let initialData={
+//   coverImage: null,
+//   eventType: 'ONLINE',
+//   eventName: '',
+//   startDate: '',
+//   startTime: '',
+//   endDate: '',
+//   endTime: '',
+//   externalLink: '',
+//   description: '',
+//   hostName: '',
+//   type: 'CLASS'
+// }
 
 const AddEvent = ({onClose,addNewEvent,eventData, setEventData,eventStatus}) => {
   const [errors, setErrors] = useState({});
@@ -99,6 +442,7 @@ const AddEvent = ({onClose,addNewEvent,eventData, setEventData,eventStatus}) => 
         onClose();
       }
     } catch (error) {
+      console.log("create event :",error);
       if(error.response?.data){
         toast.error(error.response?.data?.message);
       }

@@ -63,6 +63,7 @@ export const updateProfile = async (req, res) => {
 			}
 		}
 
+		// //Upload on cloudinary
 		// if (req.body.profilePicture) {
 		// 	const result = await cloudinary.uploader.upload(req.body.profilePicture);
 		// 	updatedData.profilePicture = result.secure_url;

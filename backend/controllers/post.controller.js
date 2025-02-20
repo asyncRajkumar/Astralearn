@@ -35,6 +35,22 @@ export const createPost = async (req, res) => {
 				content,
 			});
 		}
+        
+
+		// //Upload on cloudinary
+		// if (image) {
+		// 	const imgResult = await cloudinary.uploader.upload(image);
+		// 	newPost = new Post({
+		// 		author: req.user._id,
+		// 		content,
+		// 		image: imgResult.secure_url,
+		// 	});
+		// } else {
+		// 	newPost = new Post({
+		// 		author: req.user._id,
+		// 		content,
+		// 	});
+		// }
 
 		await newPost.save();
 
@@ -70,6 +86,7 @@ export const deletePost = async (req, res) => {
 
 		res.status(200).json({ message: "Post deleted successfully" });
 	} catch (error) {
+		console.log("Error in delete post controller", error.message);
 		res.status(500).json({ message: "Server error" });
 	}
 };
@@ -122,7 +139,7 @@ export const createComment = async (req, res) => {
 					content
 				);
 			} catch (error) {
-				console.log( error);
+				console.log("Error in sending comment notification email:", error);
 			}
 		}
 

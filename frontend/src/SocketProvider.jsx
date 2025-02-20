@@ -15,7 +15,12 @@ const SocketProvider = ({ children}) => {
             });
 
             socketIo.on('connect', () => {
+                console.log("Socket connected:", socketIo.id);
                 socketIo.emit('setup',userData)
+            });
+
+            socketIo.on('disconnect', () => {
+                console.log("Socket disconnected");
             });
 
             socketIo.on('connect_error', (error) => {
@@ -33,6 +38,7 @@ const SocketProvider = ({ children}) => {
       return ()=>{
         if(socket){
             socket.disconnect();
+            console.log("Socket disconnected");
         }
       }
     },[socket]);
