@@ -159,7 +159,7 @@ const NewLandingPage = () => {
           <div className="flex space-x-2 sm:space-x-4 text-black font-semibold">
             <div className="text-center">
               <img 
-                src="/Rectangle2.png" 
+                src="/Rectangle2.png"
                 alt="People" 
                 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto" 
               />
@@ -179,7 +179,7 @@ const NewLandingPage = () => {
                 alt="Jobs" 
                 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto" 
               />
-              <p className="hidden sm:block">Jobs</p>
+              <p className="hidden sm:block">Internships</p>
             </div>
             <div className="text-center">
               <img 

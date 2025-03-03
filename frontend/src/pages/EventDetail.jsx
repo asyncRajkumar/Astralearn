@@ -1,15 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import {
-  Calendar,
-  CheckCircle2,
-  Link as LinkIcon,
-  Loader2,
-  MapPin,
-  Share2,
-  Star,
-  UserPlus,
-  Users
+    Calendar,
+    CheckCircle2,
+    Link as LinkIcon,
+    Loader2,
+    MapPin,
+    Share2,
+    Star,
+    UserPlus,
+    Users
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";

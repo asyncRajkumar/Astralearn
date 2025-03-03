@@ -62,6 +62,7 @@ io.on('connection',(socket)=>{
     });
 
    socket.on('disconnect',()=>{
+    console.log(`User disconnect`);
     connectedUsers.forEach((item,key)=>{
         if(item.socketId===socket.id){
             connectedUsers.delete(key);
@@ -73,6 +74,7 @@ io.on('connection',(socket)=>{
     })
    })
 })
+
 
 export {
     app, getSocketUsers, io, server

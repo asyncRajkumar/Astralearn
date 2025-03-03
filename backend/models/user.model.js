@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema(
 		},
 		username: { type: String, required: true, unique: true },
 		email: { type: String, required: true, unique: true },
+		phone: { type: String},
+		isEmailVarified:{type:Boolean,default:false},
 		password: { type: String, required: true },
 		profilePicture: {
 			type: String,
@@ -32,28 +34,21 @@ const userSchema = new mongoose.Schema(
 			type: String,
 			default: "Earth",
 		},
+		universityName:{
+			type:String,
+			default:''
+		},
+		bio:{
+			type:String, //Sort description
+		},
 		about: {
-			type: String,
+			type: String,  //Detail description of user
 			default: "",
 		},
-		skills: [String],
-		experience: [
-			{
-				title: String,
-				company: String,
-				startDate: Date,
-				endDate: Date,
-				description: String,
-			},
-		],
-		education: [
-			{
-				school: String,
-				fieldOfStudy: String,
-				startYear: Number,
-				endYear: Number,
-			},
-		],
+		skills: [{type:mongoose.Schema.Types.ObjectId,ref:'Skill'}],
+		education:[{type:mongoose.Schema.Types.ObjectId,ref:'Education'}],
+		certificate:[{type:mongoose.Schema.Types.ObjectId,ref:'Certificate'}],
+		experience:[{type:mongoose.Schema.Types.ObjectId,ref:'Experience'}],
 		courses:[{type:mongoose.Schema.Types.ObjectId,ref:'Course'}],
 		connections: [
 			{

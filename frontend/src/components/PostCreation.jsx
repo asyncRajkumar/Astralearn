@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { axiosInstance } from "../lib/axios";
-import toast from "react-hot-toast";
 import { Image, Loader } from "lucide-react";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { axiosInstance } from "../lib/axios";
 
-const PostCreation = ({ user }) => {
+const PostCreation = ({ user,setAddPost }) => {
 	const [content, setContent] = useState("");
 	const [image, setImage] = useState(null);
 	const [imagePreview, setImagePreview] = useState(null);
@@ -22,6 +22,7 @@ const PostCreation = ({ user }) => {
 			resetForm();
 			toast.success("Post created successfully");
 			queryClient.invalidateQueries({ queryKey: ["posts"] });
+			setAddPost(false)
 		},
 		onError: (err) => {
 			toast.error(err.response.data.message || "Failed to create post");
@@ -65,7 +66,7 @@ const PostCreation = ({ user }) => {
 	};
 
 	return (
-		<div className='bg-secondary rounded-lg shadow mb-4 p-4'>
+		<div className='bg-secondary rounded-lg shadow mb-4 p-4 max-h-[100vh] overflow-y-auto'>
 			<div className='flex space-x-3'>
 				<img src={user.profilePicture || "/avatar.png"} alt={user.name} className='size-12 rounded-full' />
 				<textarea

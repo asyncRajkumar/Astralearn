@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { useContext, useEffect, useState } from 'react';
 import { FaMoon, FaSun } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 import { assets } from "../../assets/assets";
 import { appContext } from '../../context/appContext';
 import './home.css';
@@ -17,6 +19,9 @@ function Home() {
 
 	const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
 	const [selectedImage, setSelectedImage] = useState(null);
+	const { data: authUser } = useQuery({ queryKey: ["authUser"] });
+
+	const navigate=useNavigate();
 
 	useEffect(() => {
 		document.body.setAttribute('data-theme', theme);
@@ -34,18 +39,22 @@ function Home() {
 		}
 	};
 
+	const gotoProfile=()=>{
+        navigate(`/profile/${authUser.username}`);
+	}
+
 	return (
 		<div className={`main ${theme}`}>
 			<div className='nav'>
 				<p>AI Guru</p>
-				<img src={assets.user_icon} alt='' />
+				<img onClick={gotoProfile} src={authUser?.profilePicture} alt='' className='cursor-pointer'/>
 			</div>
 			<div className='main-container'>
 				{!showResults ? (
 					<>
 						<div className='greet'>
 							<p>
-								<span>Hello, Karthi.</span>
+								<span>Hello, {authUser?.name}.</span>
 							</p>
 							<p>How Can I Help You Today?</p>
 						</div>

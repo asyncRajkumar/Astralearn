@@ -47,8 +47,6 @@ function App() {
 		},
 	});
 
-	console.log("User Data :", authUser);
-
 	if (isLoading) return null;
 
 	return (
@@ -68,7 +66,6 @@ function App() {
 						<Route path='/profile/seeker/:username' element={authUser ? <ProfilePage /> : <Navigate to={"/login"} />} />
 						<Route path='/resetPassword' element={authUser ? <HomePage /> : <ResetPassword/>} />
 						<Route path='/messages' element={authUser ? <ChatRoom /> : <Navigate to={"/"}/>} />
-						{/* <Route path='/profile/connections' element={authUser  ? <SeekerProfilePage /> : <Navigate to={"/login"} />} /> */}
 					</Route>
 					<Route path="/landingpage" element={<NewLandingPage />} />
 					<Route path="/type" element={!authUser ? <LandingPage /> : <Navigate to='/' />} />

@@ -6,9 +6,8 @@ import Post from "../models/post.model.js";
 export const getFeedPosts = async (req, res) => {
 	try {
 		const posts = await Post.find({ author: { $in: [...req.user.connections, req.user._id] } })
-			.populate("author", "name username profilePicture headline")
-			.populate("comments.user", "name profilePicture")
-			.sort({ createdAt: -1 });
+			.populate("author", "name username profilePicture headline").sort({ createdAt: -1 });
+			// .populate("comments.user", "name profilePicture")
 
 		res.status(200).json(posts);
 	} catch (error) {
@@ -27,7 +26,7 @@ export const createPost = async (req, res) => {
 				author: req.user._id,
 				content,
 				// image: imgResult.secure_url,
-				image:image
+				image: image
 			});
 		} else {
 			newPost = new Post({
@@ -35,7 +34,7 @@ export const createPost = async (req, res) => {
 				content,
 			});
 		}
-        
+
 
 		// //Upload on cloudinary
 		// if (image) {
@@ -183,3 +182,17 @@ export const likePost = async (req, res) => {
 		res.status(500).json({ message: "Server error" });
 	}
 };
+
+
+////////Based on figma design //////
+//get user posts with user id 
+export const userPosts = async (req,res) => {
+	try {
+		const { userId } = req.params;
+		const posts = await Post.find({author:userId}).populate('author','name type profilePicture bio').sort({createdAt:-1});
+		return res.status(200).json({status:"success",posts});
+	} catch (error) {
+		console.error('userPosts Error:', error);
+		res.status(500).json({ status: "error", message: 'Failed to get posts' });
+	}
+}

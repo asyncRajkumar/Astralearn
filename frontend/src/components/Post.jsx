@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { formatDistanceToNow } from "date-fns";
+import { Loader, MessageCircle, Send, Share2, ThumbsUp, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
 import { Link, useParams } from "react-router-dom";
-import { Loader, MessageCircle, Send, Share2, ThumbsUp, Trash2 } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import Swal from "sweetalert2";
+import { axiosInstance } from "../lib/axios";
 
 import PostAction from "./PostAction";
 
@@ -55,11 +56,23 @@ const Post = ({ post }) => {
 			queryClient.invalidateQueries({ queryKey: ["post", postId] });
 		},
 	});
-
 	const handleDeletePost = () => {
-		if (!window.confirm("Are you sure you want to delete this post?")) return;
-		deletePost();
-	};
+		Swal.fire({
+		  title: "Are you sure?",
+		  text: "Do you really want to delete this post? This action cannot be undone.",
+		  icon: "warning",
+		  showCancelButton: true,
+		  confirmButtonColor: "#d33",
+		  cancelButtonColor: "#3085d6",
+		  confirmButtonText: "Yes, delete it!",
+		  cancelButtonText: "Cancel",
+		}).then((result) => {
+		  if (result.isConfirmed) {
+			deletePost();
+			Swal.fire("Deleted!", "Your post has been deleted.", "success");
+		  }
+		});
+	  };
 
 	const handleLikePost = async () => {
 		if (isLikingPost) return;

@@ -1,11 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, LogOut, User } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
 import homeIcon from "../../../public/homeIcon.png";
-import logo from "../../../public/Logo.png";
-import msgIcon from "../../../public/messageIcon.png";
+import msgIcon from "../../../public/messageIconCroped.png";
 import peopleIcon from "../../../public/Rectangle2.png";
-
 
 import { axiosInstance } from "../../lib/axios";
 
@@ -41,19 +39,19 @@ const Navbar = () => {
 				<div className='flex justify-between items-center py-3'>
 					<div className='flex items-center space-x-4'>
 						<Link to='/'>
-							<img src={logo} className='h-6 sm:h-8 rounded' alt='AstraLearn' />
+							<img className='h-6 sm:h-8 rounded' src='/Logo.png' alt='AstraLearn' />
 						</Link>
 					</div>
 					<div className='flex items-center gap-2 md:gap-6'>
 						{authUser ? (
 							<>
 								<Link to={"/"} className='text-neutral flex flex-col items-center'>
-								    <img src={homeIcon} className="size-8"/>
+									<img src={homeIcon} className="size-8" />
 									<span className='text-xs hidden md:block'>Home</span>
 								</Link>
 								<Link to='/network' className='text-neutral flex flex-col items-center relative'>
-								    <img src={peopleIcon} className="size-8"/>
-									<span className='text-xs hidden md:block'>My Network</span>
+									<img src={peopleIcon} className="size-8" />
+									<span className='text-xs hidden md:block'>People</span>
 									{unreadConnectionRequestsCount > 0 && (
 										<span
 											className='absolute -top-1 -right-1 md:right-4 bg-blue-500 text-white text-xs 
@@ -63,12 +61,23 @@ const Navbar = () => {
 										</span>
 									)}
 								</Link>
+								{
+									authUser.type === 'Seeker' ? <Link to={"/internships"} className='text-neutral flex flex-col items-center'>
+										<img src="/internshipIcon.png" className="size-8" />
+										<span className='text-xs hidden md:block'>Internships</span>
+									</Link> :
+										<Link to={"/analytics"} className='text-neutral flex flex-col items-center'>
+											<img src="/analyticsIconCroped.png" className="size-8" />
+											<span className='text-xs hidden md:block'>Analytics</span>
+										</Link>
+								}
+
 								<Link to={"/messages"} className='text-neutral flex flex-col items-center'>
-									<img src={msgIcon} className="w-8"/>
+									<img src={msgIcon} className="size-8" />
 									<span className='text-xs hidden md:block'>Messages</span>
 								</Link>
 								<Link to='/notifications' className='text-neutral flex flex-col items-center relative'>
-									<Bell size={20} />
+									<Bell size={32} />
 									<span className='text-xs hidden md:block'>Notifications</span>
 									{unreadNotificationCount > 0 && (
 										<span
@@ -79,18 +88,22 @@ const Navbar = () => {
 										</span>
 									)}
 								</Link>
+								<div className="h-11 border border-r-black"></div>
+								{/* <div className="hidden sm:block border border-r-slate-700 h-11"></div> */}
 								<Link
 									to={`/profile/${authUser.username}`}
 									className='text-neutral flex flex-col items-center'
 								>
-									<User size={20} />
+									{
+										authUser.profilePicture ? <img src={authUser.profilePicture} className="size-9 rounded-full" /> : <img src="/me.png" className="size-8" />
+									}
 									<span className='text-xs hidden md:block'>Me</span>
 								</Link>
 								<button
-									className='flex items-center space-x-1 text-sm text-gray-600 hover:text-gray-800'
+									className='flex flex-col items-center space-x-1 text-sm text-gray-600 hover:text-gray-800'
 									onClick={() => logout()}
 								>
-									<LogOut size={20} />
+									<LogOut size={28} />
 									<span className='hidden md:inline'>Logout</span>
 								</button>
 							</>

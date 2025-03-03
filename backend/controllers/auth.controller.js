@@ -3,6 +3,7 @@ import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
 import { sendWelcomeEmail } from "../emails/emailHandlers.js";
+import OTP from "../models/otp.model.js";
 import User from "../models/user.model.js";
 
 import dotenv from 'dotenv';
@@ -36,6 +37,8 @@ const client=new OAuth2Client(process.env.GOOGLE_CLOUD_CONSOLE_CLIENT_ID);
 export const googleSignIn = async (req, res) => {
     const { type } = req.body;
 	const googleToken=req.body.token;
+
+	console.log("googleToken :",googleToken)
 
     try {
         const ticket = await client.verifyIdToken({
@@ -81,6 +84,74 @@ export const googleSignIn = async (req, res) => {
     }
 };
 
+// Generate a random 6-digit OTP
+const generateOtp=()=>{
+	let otp=Math.floor(100000+Math.random()*900000).toString();
+	return otp;
+}
+
+const sendEmailAuthenticationOtp=async(email,otp)=>{
+	const mailOptions={
+		from:process.env.SMTP_USER,
+		to:email,
+		subject: 'Email Verification OTP',
+		html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2>Email Verification</h2>
+        <p>Your OTP for email verification is:</p>
+        <h1 style="color: #4CAF50; font-size: 32px; letter-spacing: 2px;">${otp}</h1>
+        <p>This OTP will expire in 5 minutes.</p>
+        <p>If you didn't request this verification, please ignore this email.</p>
+      </div>
+    `};
+	await transporter.sendMail(mailOptions);
+}
+
+export const sendOtpForEmail=async(req,res)=>{
+	try {
+		const {email}=req.body;
+		const existingUser = await User.findOne({ email, isEmailVerified: true });
+		if(existingUser){
+			return res.status(400).json({ message: 'Email already registered' });
+		}
+
+		const otp=generateOtp();
+
+		//save otp to database
+		await OTP.findOneAndUpdate({email},{email,otp},{upsert:true,new:true});
+
+		//send email
+		await sendEmailAuthenticationOtp(email,otp);
+
+		res.status(200).json({ message: 'OTP sent successfully. Check your email'});
+
+	} catch (error) {
+		console.error('Send OTP error:', error);
+		res.status(500).json({ message: 'Failed to send OTP' });
+	}
+};
+
+export const verifyOtpForEmail=async(req,res)=>{
+	try {
+		const {email,otp}=req.body;
+
+		const storedOTP=await OTP.findOne({email,otp});
+
+		if (!storedOTP) {
+			return res.status(400).json({ message: 'Invalid OTP' });
+		}
+
+		// Delete the used OTP
+		await OTP.deleteOne({ email, otp });
+
+		res.status(200).json({ message: 'OTP verified successfully' });
+
+	} catch (error) {
+		console.error('verifyOtpForEmail:', error);
+		res.status(500).json({ message: 'Failed to verify OTP. Try again' });
+	}
+}
+
 export const signup = async (req, res) => {
 	try {
 		const { name, username, email, password,type } = req.body;
@@ -114,7 +185,8 @@ export const signup = async (req, res) => {
 			email,
 			password: hashedPassword,
 			username,
-			type
+			type,
+			isEmailVerified: true
 		});
 
 		await user.save();
@@ -185,6 +257,10 @@ export const logout = (req, res) => {
 export const getCurrentUser = async (req, res) => {
 	try {
 		const userData=await User.findById({_id:req.user._id}).select('-password').populate('connections', '-password');
+		// .populate('education')
+		// .populate('certificate')
+		// .populate('experience')
+		// .populate('courses');
 		// res.json(req.user);
 		res.json(userData);
 	} catch (error) {
