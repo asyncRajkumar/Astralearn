@@ -1,18 +1,3 @@
-// import mongoose from "mongoose";
-
-// const educationSchema=new mongoose.Schema({
-//     institutionName:{type:String,required:true},
-//     degree:{type:String},
-//     fieldOfStudy:{type:String},
-//     startDate:{type:String},
-//     endDate:{type:String},
-//     grade:{type:String},
-//     activities:[String],
-//     description:{type:String},
-//     user:{type:mongoose.Schema.Types.ObjectId,ref:'User'}
-// },{timestamps:true});
-
-// const Education=mongoose.model('Education',educationSchema);
 import mongoose from "mongoose";
 
 const educationSchema = new mongoose.Schema({

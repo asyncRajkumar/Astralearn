@@ -24,7 +24,6 @@ const EditProfile = ({ userData, onClose }) => {
   };
 
   const handleSave = async() => {
-    console.log("Updated Data:", formData);
     try {
         setUpdating(true);
         if(!formData.name || formData.name==='') return toast.error("Name field is required");

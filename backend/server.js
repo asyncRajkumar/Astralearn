@@ -12,6 +12,7 @@ import courseRoutes from "./routes/course.route.js";
 import educationRoutes from "./routes/education.route.js";
 import eventRoutes from "./routes/event.route.js";
 import experienceRoutes from "./routes/experience.route.js";
+import internshipRoutes from "./routes/internship.route.js";
 import messageRoutes from "./routes/message.route.js";
 import notificationRoutes from "./routes/notification.route.js";
 import postRoutes from "./routes/post.route.js";
@@ -26,19 +27,26 @@ dotenv.config();
 const PORT = process.env.PORT || 5000;
 const __dirname = path.resolve();
 
-if (process.env.NODE_ENV !== "production") {
-	app.use(
-		cors({
-			origin: process.env.URL,
-			credentials: true,
-		})
-	);
-}
+
+app.use(
+    cors({
+        origin: process.env.URL,
+        credentials: true,
+    })
+);
+
+
+// app.use(cors({
+//     origin: 'http://localhost:5173',  // Allow requests from frontend
+//     methods: ['GET', 'POST', 'PUT', 'DELETE'],
+//     credentials: true
+// }));
 
 app.use(express.json({ limit: "5mb" })); // parse JSON request bodies
 app.use(cookieParser());
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/internship", internshipRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/skill", skillRoutes);
 app.use("/api/v1/education", educationRoutes);
@@ -55,7 +63,7 @@ app.use("/api/v1/message", messageRoutes);
 app.use(express.static(path.join(__dirname, "/frontend/dist")));
 
 app.get("*", (req, res) => {
-	res.sendFile(path.resolve(__dirname, "frontend", "dist", "index.html"));
+    res.sendFile(path.resolve(__dirname, "frontend", "dist", "index.html"));
 });
 
 
@@ -68,6 +76,6 @@ app.get("*", (req, res) => {
 // }
 
 server.listen(PORT, () => {
-	console.log(`Server running on port ${PORT}`);
-	connectDB();
+    console.log(`Server running on port ${PORT}`);
+    connectDB();
 });

@@ -7,6 +7,7 @@ import Certificate from "../components/profileComponents/Certificate";
 import Course from "../components/profileComponents/Course";
 import Education from "../components/profileComponents/Education";
 import Experience from "../components/profileComponents/Experience";
+import InternshipProfile from "../components/profileComponents/InternshipProfile";
 import Posts from "../components/profileComponents/Posts";
 import ProfileHeader from "../components/profileComponents/ProfileHeader";
 import Skill from "../components/profileComponents/Skill";
@@ -58,6 +59,7 @@ const ProfilePage = () => {
        <>
           <Experience user={userData} isOwnProfile={isOwnProfile}/>
           <Course user={userData} isOwnProfile={isOwnProfile}/>
+          <InternshipProfile user={userData} isOwnProfile={isOwnProfile}/>
        </>
         )
       }

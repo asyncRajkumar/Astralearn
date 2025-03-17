@@ -16,10 +16,7 @@ const ContextProvider = (props) => {
       setResultData((prev) => prev + nextWord);
     }, 10 * index);
   };
-  // const newChat = () => {
-  //   setLoading(false);
-  //   setShowResults(false)
-  // }
+
 
   const onSent = async (prompt) => {
     setResultData("");

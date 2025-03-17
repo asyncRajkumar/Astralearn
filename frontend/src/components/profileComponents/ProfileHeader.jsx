@@ -29,7 +29,6 @@ const ProfileHeader = ({userData,isOwnProfile}) => {
     }
 
     const handleBannerChange = async (e, url) => {
-        console.log("works :", e.target.files[0])
         e.preventDefault();
         try {
             const file = e.target.files[0];
@@ -42,7 +41,6 @@ const ProfileHeader = ({userData,isOwnProfile}) => {
 
             reader.onload = async () => { // Fires when file is fully read
                 const image = reader.result;
-                console.log("bannerImage :", image);
                 const res = await axios.post(`http://localhost:5000/api/v1/users/${url}`, { image }, { withCredentials: true });
                 if (res) {
                     toast.success(res.data?.message);

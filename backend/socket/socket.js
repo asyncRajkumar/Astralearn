@@ -6,7 +6,8 @@ const server=http.createServer(app);
 
 const io=new Server(server,{
     cors:{
-        origin:'*',
+        origin:'http://localhost:5173',
+        // origin:'https://astralearnweb.onrender.com',
         methods:['GET','POST'],
         credentials:true
     }
@@ -50,14 +51,13 @@ export const getAllLiveUsers=(req,res)=>{
 }
 
 io.on('connection',(socket)=>{
-    console.log("socket started")
+    console.log("socket started :socket Id :",socket.id)
     socket.on('setup',(userData)=>{
         console.log(`User setup for: ${userData._id}`);
         connectedUsers.set(userData._id,{...userData,socketId:socket.id});
-        socket.join(userData._id);//ondisconnect the room automatically remove the userData._id so no need to manually remove
+        socket.join(userData._id);
         socket.emit('connected');
 
-        // Broadcast updated online users list to all connected clients
         broadcastOnlineUsers();
     });
 
@@ -66,9 +66,7 @@ io.on('connection',(socket)=>{
     connectedUsers.forEach((item,key)=>{
         if(item.socketId===socket.id){
             connectedUsers.delete(key);
-            console.log(`User disconnected: ${key}`);
 
-            // Broadcast updated online users list after disconnection
             broadcastOnlineUsers();
         }
     })

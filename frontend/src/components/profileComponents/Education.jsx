@@ -16,7 +16,6 @@ const Education = ({user,isOwnProfile}) => {
         try {
             const res = await axios.get(`http://localhost:5000/api/v1/education/${user._id}`, { withCredentials: true });
             if (res) {
-                console.log("educations :", res.data.educations);
                 setEducation(res.data.educations);
             }
         } catch (error) {
@@ -64,7 +63,6 @@ const Education = ({user,isOwnProfile}) => {
             setLoading(true);
             let res = await axios.delete(`http://localhost:5000/api/v1/education/${edu._id}`, { withCredentials: true });
             if (res) {
-                console.log("res :", res);
                 toast.success(res.data?.message);
                 setLoading(false);
                 getEducations();

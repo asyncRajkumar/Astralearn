@@ -26,7 +26,6 @@ const MessagesList= () => {
   const getLatestMessages=async()=>{
     try {
         const res=await axios.get("http://localhost:5000/api/v1/message/latestMessages",{withCredentials:true});
-        console.log("getLatestMessages :",res);
         const msgData=res.data?.chats?.map((chat)=>chat.latestMessage)
         setMessages(msgData);
     } catch (error) {
@@ -34,61 +33,6 @@ const MessagesList= () => {
     }
   }
   
-//   const messages = [
-//     {
-//       id: 1,
-//       sender: 'Indian School of Business',
-//       avatar: '/api/placeholder/48/48',
-//       subtitle: 'Sponsored · M at ISB | Access',
-//       preview: 'to 3Ms-Money, Mentorship &...',
-//       date: 'Feb 11',
-//       isSponsored: true
-//     },
-//     {
-//       id: 2,
-//       sender: 'Gagan Saini',
-//       avatar: '/api/placeholder/48/48',
-//       subtitle: 'Gagan sent a post',
-//       preview: 'Received 4 days ago. Reply?',
-//       date: 'Feb 9',
-//       hasBlueText: true
-//     },
-//     {
-//       id: 3,
-//       sender: 'LinkedIn',
-//       avatar: '/api/placeholder/48/48',
-//       subtitle: 'LinkedIn Offer · Hi there,',
-//       preview: 'Prashant! We\'ve recently seen...',
-//       date: 'Feb 7',
-//       isLinkedIn: true
-//     },
-//     {
-//       id: 4,
-//       sender: 'Kaarti Seemala',
-//       avatar: '/api/placeholder/48/48',
-//       subtitle: 'You: Yes I downloaded that',
-//       preview: 'code',
-//       date: 'Dec 17, 2024',
-//       online: true
-//     },
-//     {
-//       id: 5,
-//       sender: 'Aparna Tyagi',
-//       avatar: '/api/placeholder/48/48',
-//       subtitle: 'You: Hi Aparna, It\'s great',
-//       preview: 'connecting with you. We bot...',
-//       date: 'Oct 21, 2024',
-//       online: true
-//     },
-//     {
-//       id: 6,
-//       sender: 'Vanshita Sharma',
-//       avatar: '/api/placeholder/48/48',
-//       subtitle: 'You: Please, Can you tell me',
-//       preview: 'any information regarding th...',
-//       date: 'Sep 30, 2024'
-//     }
-//   ];
 
   useEffect(()=>{
     getLatestMessages();

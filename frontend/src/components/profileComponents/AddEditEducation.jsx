@@ -89,7 +89,6 @@ const AddEditEducation = ({ isOpen, setIsOpen, initialData, onSave,action }) => 
         res=await axios.put(`http://localhost:5000/api/v1/education/update/${initialData._id}`,{...formData,activities:cleanedActivities},{withCredentials:true});
         }
         if(res){
-            console.log("res :",res);
             toast.success(res.data?.message);
             setLoading(false);
             onSave();

@@ -27,10 +27,69 @@ const addMessage=async(req,res)=>{
        })
        console.log("membersSocketIds :",membersSocketIds);
         await Chat.findByIdAndUpdate({_id:chatId},{$push:{latestMessage:message._id}});
-        res.status(201).json({status:"success",message:'Message sent',message});
+        res.status(201).json({status:"success",message});
         
     } catch (error) {
         console.log("addMessage :",error);
+        res.status(500).json({status:'error',message:"Internal server error"});
+    }
+}
+
+const updateMessage=async(req,res)=>{
+    try {
+        const {msgId,msgtext,users}=req.body;
+
+        const message=await Message.findByIdAndUpdate(msgId,{$set:{content:msgtext}},{new:true});
+
+        console.log("updateMessage users:",users);
+       const data= getSocketUsers(users);
+       const membersSocketIds=[];
+       data.forEach((item)=>{
+        if (item.userId.toString() !== req.user._id.toString()) {
+            console.log(item.userId, "=", req.user._id);
+            membersSocketIds.push(item.socketId)
+          }
+
+       })
+       membersSocketIds.forEach((socketId)=>{
+        io.to(socketId).emit('updateMessage',{
+             message
+       })
+       })
+       console.log("membersSocketIds :",membersSocketIds);
+        res.status(201).json({status:"success",message});
+        
+    } catch (error) {
+        console.log("updateMessage :",error);
+        res.status(500).json({status:'error',message:"Internal server error"});
+    }
+}
+
+const deleteMessage=async(req,res)=>{
+    try {
+        const {msgId}=req.params;
+        const {chatId,users}=req.body;
+        const message=await Message.findByIdAndDelete(msgId);
+
+        const data= getSocketUsers(users);
+        const membersSocketIds=[];
+        data.forEach((item)=>{
+         if (item.userId.toString() !== req.user._id.toString()) {
+             console.log(item.userId, "=", req.user._id);
+             membersSocketIds.push(item.socketId)
+           }
+ 
+        })
+        membersSocketIds.forEach((socketId)=>{
+         io.to(socketId).emit('deleteMessage',{
+              message
+        })
+        })
+
+        await Chat.findByIdAndUpdate({_id:chatId},{$pull:{latestMessage:data._id}});
+        res.status(201).json({status:"success"});
+    } catch (error) {
+        console.log("deleteMessage :",error);
         res.status(500).json({status:'error',message:"Internal server error"});
     }
 }
@@ -73,6 +132,6 @@ const getMessages = async (req, res) => {
 
 
 export {
-    addMessage,
-    getMessages
+    addMessage, deleteMessage, getMessages, updateMessage
 };
+

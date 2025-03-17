@@ -1,27 +1,12 @@
-// import mongoose from "mongoose";
-
-// const courseSchema = new mongoose.Schema(
-//     {   user:{type:mongoose.Schema.Types.ObjectId,ref:'User'},
-//         name:{type:String,required:true},
-//         duration:{type:String,required:true},
-//         fee:{type:String,required:true},
-//         isOnline:Boolean,
-//         description:{type:String,required:true}
-//     },{ timestamps: true });
-
-// const Course = mongoose.model("Course", courseSchema);
-
-// export default Course;
-
 import mongoose from 'mongoose';
 
 const courseSchema = new mongoose.Schema(
   {
     provider_id: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User', // Assuming providers are stored in the User collection
+      ref: 'User',
       required: [true, 'Provider ID is required'],
-      index: true, // Add index for better query performance
+      index: true, 
     },
     title: {
       type: String,
@@ -195,9 +180,9 @@ courseSchema.pre('save', function(next) {
   next();
 });
 
-// Virtual field for calculating enrollment percentage
+
 courseSchema.virtual('enrollment_percentage').get(function() {
-  // Assuming a maximum enrollment of 1000 for example purposes
+ 
   const maxEnrollment = 1000;
   return Math.min(100, (this.enrollment_count / maxEnrollment) * 100).toFixed(1);
 });

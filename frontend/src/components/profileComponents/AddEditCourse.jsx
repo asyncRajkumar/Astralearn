@@ -315,22 +315,6 @@ const handleRemoveImage = () => {
     if (formData.price < 0) newErrors.price = 'Price cannot be negative';
     if (formData.discounted_price > formData.price) newErrors.discounted_price = 'Discounted price cannot be higher than regular price';
 
-    // Course content validation
-    // formData.course_content.every((section, sIdx) => {
-    //   if (!section.section_title.trim()) {
-    //     newErrors[`section_${sIdx}`] = 'Section title is required';
-    //     return false;
-    //   }
-      
-    //   return section.lessons.every((lesson, lIdx) => {
-    //     if (!lesson.title.trim()) {
-    //       newErrors[`lesson_${sIdx}_${lIdx}`] = 'Lesson title is required';
-    //       return false;
-    //     }
-    //     return true;
-    //   });
-    // });
-
     formData.course_content.every((section, sIdx) => {   
       return section.lessons.every((lesson, lIdx) => {   
         // lesson.title.trim() ? (!section.section_title.trim() &&  (newErrors[`section_${sIdx}`] = 'Section title is required')) : (section.section_title.trim() && ( newErrors[`lesson_${sIdx}_${lIdx}`] = 'Lesson title is required'))
@@ -356,8 +340,6 @@ const handleRemoveImage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    console.log("course data :",formData);
 
     if (!validateForm()) return;
 

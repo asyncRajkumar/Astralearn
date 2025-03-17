@@ -197,7 +197,6 @@ const AddEditCertificate = ({ isOpen, onClose, initialData = null , onSave}) => 
         setIsSubmitting(true);
 
         try {
-            console.log("onSubmit data:", formData);
 
             let res;
             if(isEdit){
@@ -207,7 +206,6 @@ const AddEditCertificate = ({ isOpen, onClose, initialData = null , onSave}) => 
             }
             if (res?.data) {
                 toast.success(res.data.message);
-                console.log("onSubmit :", res?.data)
                 onClose();
                 onSave();
             }

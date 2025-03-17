@@ -18,7 +18,6 @@ const Posts = ({ user }) => {
         }
     }
 
-    console.log("posts in profile:",posts)
 
 
     useEffect(()=>{

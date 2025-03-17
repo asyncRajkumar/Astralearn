@@ -16,7 +16,6 @@ const Course = ({ user, isOwnProfile }) => {
         try {
             setLoading(true);
             const res = await axios.get(`http://localhost:5000/api/v1/course/${user._id}`, { withCredentials: true });
-            console.log("res :", res);
             setCourses(res.data.courses || []);
         } catch (error) {
             console.error("Error fetching courses:", error);

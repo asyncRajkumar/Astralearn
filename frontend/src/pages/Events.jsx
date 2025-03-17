@@ -26,7 +26,6 @@ const Events = () => {
 
   const [allEvents,setAllEvents]=useState([]);
   const { data: authUser } = useQuery({ queryKey: ["authUser"] });
-  console.log("Auth user data in event card:",authUser)
 
   const getAllEvents=async()=>{
     try {
@@ -81,7 +80,6 @@ const Events = () => {
         const updatedEvents=[...allEvents];
         updatedEvents[index]=res.data?.event;
         setAllEvents([...updatedEvents]);
-        console.log("index of joinEvent:",index)
       }
     } catch (error) {
       console.log("joinEvent :",error);
