@@ -1,6 +1,9 @@
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
 
+console.log("JWT Secret:", process.env.JWT_SECRET);
+
+
 export const protectRoute = async (req, res, next) => {
 	try {
 		const token = req.cookies["jwt-linkedin"];
@@ -24,6 +27,7 @@ export const protectRoute = async (req, res, next) => {
 
 		next();
 	} catch (error) {
+		console.log("Error in protectRoute middleware:", error);
 		res.status(500).json({ message: "Internal server error" });
 	}
 };

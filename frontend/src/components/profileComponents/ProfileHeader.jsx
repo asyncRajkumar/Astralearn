@@ -1,258 +1,109 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { toast } from "react-hot-toast";
-import { axiosInstance } from "../../lib/axios";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+import { CameraIcon, Edit2Icon } from "lucide-react";
+import { useRef, useState } from "react";
+import toast from "react-hot-toast";
 
-import { Camera, Clock, MapPin, UserCheck, UserPlus, X } from "lucide-react";
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
+import EditProfile from "./EditProfile";
+// Configure NProgress
+NProgress.configure({
+    showSpinner: false,  // Optional: hide the spinner
+    minimum: 0.3,        // How much to show initially
+    trickleSpeed: 200    // Speed of progress
+});
+const ProfileHeader = ({userData,isOwnProfile}) => {
+    const { data: authUser } = useQuery({ queryKey: ["authUser"] });
+    const queryClient = useQueryClient();
+    const bannerRef = useRef();
+    const imageRef = useRef();
 
-const ProfileHeader = ({ userData, onSave, isOwnProfile }) => {
-	const [isEditing, setIsEditing] = useState(false);
-	const [editedData, setEditedData] = useState({});
-	const queryClient = useQueryClient();
+    const [showEdit,setShowEdit]=useState(false);
 
-	const { data: authUser } = useQuery({ queryKey: ["authUser"] });
+    const changeBanner = () => {
+        bannerRef.current.click();
+    }
+    const changeProfileImage = () => {
+        imageRef.current.click();
+    }
 
-	const { data: connectionStatus, refetch: refetchConnectionStatus } = useQuery({
-		queryKey: ["connectionStatus", userData._id],
-		queryFn: () => axiosInstance.get(`/connections/status/${userData._id}`),
-		enabled: !isOwnProfile,
-	});
+    const handleBannerChange = async (e, url) => {
+        e.preventDefault();
+        try {
+            const file = e.target.files[0];
+            if (!file) return toast.error("Seletct the file");
 
-	const isConnected = userData.connections.some((connection) => connection === authUser._id);
+            NProgress.start();
+            // Convert file to base64 using FileReader
+            const reader = new FileReader();
+            reader.readAsDataURL(file); // Start reading file
 
-	const { mutate: sendConnectionRequest } = useMutation({
-		mutationFn: (userId) => axiosInstance.post(`/connections/request/${userId}`),
-		onSuccess: () => {
-			toast.success("Connection request sent");
-			refetchConnectionStatus();
-			queryClient.invalidateQueries(["connectionRequests"]);
-		},
-		onError: (error) => {
-			toast.error(error.response?.data?.message || "An error occurred");
-		},
-	});
+            reader.onload = async () => { // Fires when file is fully read
+                const image = reader.result;
+                const res = await axios.post(`http://localhost:5000/api/v1/users/${url}`, { image }, { withCredentials: true });
+                if (res) {
+                    toast.success(res.data?.message);
+                    queryClient.invalidateQueries({ queryKey: ["authUser"] });
+                    NProgress.done();
+                }
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Something went wrong. Try again");
+            NProgress.done();
+        }
+    }
 
-	const { mutate: acceptRequest } = useMutation({
-		mutationFn: (requestId) => axiosInstance.put(`/connections/accept/${requestId}`),
-		onSuccess: () => {
-			toast.success("Connection request accepted");
-			refetchConnectionStatus();
-			queryClient.invalidateQueries(["connectionRequests"]);
-		},
-		onError: (error) => {
-			toast.error(error.response?.data?.message || "An error occurred");
-		},
-	});
+    const handleEdit=()=>{
+       setShowEdit(true);
+    }
 
-	const { mutate: rejectRequest } = useMutation({
-		mutationFn: (requestId) => axiosInstance.put(`/connections/reject/${requestId}`),
-		onSuccess: () => {
-			toast.success("Connection request rejected");
-			refetchConnectionStatus();
-			queryClient.invalidateQueries(["connectionRequests"]);
-		},
-		onError: (error) => {
-			toast.error(error.response?.data?.message || "An error occurred");
-		},
-	});
+    const onClose=()=>{
+        setShowEdit(false);
+    }
+    return (
+        <div className="w-full bg-white relative">
+            {
+                (authUser._id === userData._id) && (
+                    <>
+                    <div className="absolute right-4 top-56" title="Edit Profile">
+                    <Edit2Icon onClick={handleEdit} className="size-5 hover:text-red-600 cursor-pointer"/>
+                   </div>
+                       {
+                        showEdit && <EditProfile userData={authUser} onClose={onClose}/>
+                    }
+                    </>
+                )
+            }
+            <div className="relative w-full h-44 mb-20">
+                <img src={userData.bannerImg} className="w-full h-full object-cover" />
+                <div className="w-32 h-32 absolute rounded-full ml-2 top-32">
+                    <img src={userData.profilePicture} className="w-full h-full rounded-full" />
+                    {isOwnProfile && <div onClick={changeProfileImage}  title="Edit Profile Picture" className="w-32 h-32 flex justify-center items-center absolute rounded-full inset-0 opacity-0 hover:opacity-100 cursor-pointer bg-white bg-opacity-0 hover:bg-opacity-50">
+                        <CameraIcon className="m-auto" />
+                    </div>}
+                </div>
+                {isOwnProfile && <div onClick={changeBanner} title="Update Banner Image" className="w-12 h-12 flex justify-center items-center absolute rounded-full right-3 -bottom-3 opacity-30 hover:opacity-100 cursor-pointer bg-white bg-opacity-60">
+                    <CameraIcon className="m-auto" />
+                </div>}
+                <input type="file" hidden accept="image/*" ref={bannerRef} onChange={(e) => handleBannerChange(e, "changeBanner")} />
+                <input type="file" hidden accept="image/*" ref={imageRef} onChange={(e) => handleBannerChange(e, "changeProfileImage")} />
+            </div>
+            <div className="px-4">
+                <div className="flex justify-between">
+                    <p className="font-semibold text-lg">{userData.name} <spna className="pl-1 text-gray-500 text-sm font-normal">{userData.type}</spna></p>
+                    <p className="font-semibold text-lg">{userData. universityName}</p>
+                </div>
+                <p>{userData.bio}</p>
+                <p>{userData.location}</p>
+                <hr className="border border-gray-500 my-2"/>
+                <h2 className="font-bold">About</h2>
+                <p className="text-justify pb-2">{userData.about}</p>
+                <p className="text-justify pb-2 font-semibold font-mono"><spna className="font-semibold">Email :</spna>{userData.email}</p>
+                <p className="text-justify pb-2 font-semibold font-mono"><spna className="font-semibold">Phone :</spna>{userData.phone}</p>
+            </div>
+        </div>
+    )
+}
 
-	const { mutate: removeConnection } = useMutation({
-		mutationFn: (userId) => axiosInstance.delete(`/connections/${userId}`),
-		onSuccess: () => {
-			toast.success("Connection removed");
-			refetchConnectionStatus();
-			queryClient.invalidateQueries(["connectionRequests"]);
-		},
-		onError: (error) => {
-			toast.error(error.response?.data?.message || "An error occurred");
-		},
-	});
-
-	const getConnectionStatus = useMemo(() => {
-		if (isConnected) return "connected";
-		if (!isConnected) return "not_connected";
-		return connectionStatus?.data?.status;
-	}, [isConnected, connectionStatus]);
-
-	const renderConnectionButton = () => {
-		const baseClass = "text-white py-2 px-4 rounded-full transition duration-300 flex items-center justify-center";
-		switch (getConnectionStatus) {
-			case "connected":
-				return (
-					<div className='flex gap-2 justify-center'>
-						<div className={`${baseClass} bg-green-500 hover:bg-green-600`}>
-							<UserCheck size={20} className='mr-2' />
-							Connected
-						</div>
-						<button
-							className={`${baseClass} bg-red-500 hover:bg-red-600 text-sm`}
-							onClick={() => removeConnection(userData._id)}
-						>
-							<X size={20} className='mr-2' />
-							Remove Connection
-						</button>
-					</div>
-				);
-
-			case "pending":
-				return (
-					<button className={`${baseClass} bg-yellow-500 hover:bg-yellow-600`}>
-						<Clock size={20} className='mr-2' />
-						Pending
-					</button>
-				);
-
-			case "received":
-				return (
-					<div className='flex gap-2 justify-center'>
-						<button
-							onClick={() => acceptRequest(connectionStatus.data.requestId)}
-							className={`${baseClass} bg-green-500 hover:bg-green-600`}
-						>
-							Accept
-						</button>
-						<button
-							onClick={() => rejectRequest(connectionStatus.data.requestId)}
-							className={`${baseClass} bg-red-500 hover:bg-red-600`}
-						>
-							Reject
-						</button>
-					</div>
-				);
-			default:
-				return (
-					<button
-						onClick={() => sendConnectionRequest(userData._id)}
-						className='bg-primary hover:bg-primary-dark text-white py-2 px-4 rounded-full transition duration-300 flex items-center justify-center'
-					>
-						<UserPlus size={20} className='mr-2' />
-						Connect
-					</button>
-				);
-		}
-	};
-
-	const handleImageChange = (event) => {
-		const file = event.target.files[0];
-		if (file) {
-			const reader = new FileReader();
-			reader.onloadend = () => {
-				setEditedData((prev) => ({ ...prev, [event.target.name]: reader.result }));
-			};
-			reader.readAsDataURL(file);
-		}
-	};
-
-	const handleSave = () => {
-		onSave(editedData);
-		setIsEditing(false);
-	};
-
-	return (
-		<div className='bg-white shadow rounded-lg mb-6'>
-			<div
-				className='relative h-48 rounded-t-lg bg-cover bg-center'
-				style={{
-					backgroundImage: `url('${editedData.bannerImg || userData.bannerImg || "/banner.png"}')`,
-				}}
-			>
-				{isEditing && (
-					<label className='absolute top-2 right-2 bg-white p-2 rounded-full shadow cursor-pointer'>
-						<Camera size={20} />
-						<input
-							type='file'
-							className='hidden'
-							name='bannerImg'
-							onChange={handleImageChange}
-							accept='image/*'
-						/>
-					</label>
-				)}
-			</div>
-
-			<div className='p-4'>
-				<div className='relative -mt-20 mb-4'>
-					<img
-						className='w-32 h-32 rounded-full mx-auto object-cover'
-						src={editedData.profilePicture || userData.profilePicture || "/avatar.png"}
-						alt={userData.name}
-					/>
-
-					{isEditing && (
-						<label className='absolute bottom-0 right-1/2 transform translate-x-16 bg-white p-2 rounded-full shadow cursor-pointer'>
-							<Camera size={20} />
-							<input
-								type='file'
-								className='hidden'
-								name='profilePicture'
-								onChange={handleImageChange}
-								accept='image/*'
-							/>
-						</label>
-					)}
-				</div>
-
-				<div className='text-center mb-4'>
-					{isEditing ? (
-						<input
-							type='text'
-							value={editedData.name ?? userData.name}
-							onChange={(e) => setEditedData({ ...editedData, name: e.target.value })}
-							className='text-2xl font-bold mb-2 text-center w-full'
-						/>
-					) : (
-						<div className="flex gap-1 justify-center items-center"><h1 className='text-2xl font-bold mb-2'>{userData.name}</h1><p>{userData?.type}</p></div>
-					)}
-
-					{isEditing ? (
-						<input
-							type='text'
-							value={editedData.headline ?? userData.headline}
-							onChange={(e) => setEditedData({ ...editedData, headline: e.target.value })}
-							className='text-gray-600 text-center w-full'
-						/>
-					) : (
-						<p className='text-gray-600'>{userData.headline}</p>
-					)}
-
-					<div className='flex justify-center items-center mt-2'>
-						<MapPin size={16} className='text-gray-500 mr-1' />
-						{isEditing ? (
-							<input
-								type='text'
-								value={editedData.location ?? userData.location}
-								onChange={(e) => setEditedData({ ...editedData, location: e.target.value })}
-								className='text-gray-600 text-center'
-							/>
-						) : (
-							<span className='text-gray-600'>{userData.location}</span>
-						)}
-					</div>
-				</div>
-
-				{isOwnProfile ? (
-					isEditing ? (
-						<button
-							className='w-full bg-primary text-white py-2 px-4 rounded-full hover:bg-primary-dark
-							 transition duration-300'
-							onClick={handleSave}
-						>
-							Save Profile
-						</button>
-					) : (
-						<button
-							onClick={() => setIsEditing(true)}
-							className='w-full bg-primary text-white py-2 px-4 rounded-full hover:bg-primary-dark
-							 transition duration-300'
-						>
-							Edit Profile
-						</button>
-					)
-				) : (
-					<div className='flex justify-center'>{renderConnectionButton()}</div>
-				)}
-			</div>
-		</div>
-	);
-};
-export default ProfileHeader;
+export default ProfileHeader

@@ -1,12 +1,15 @@
 import axios from 'axios';
 import { Check, Search, X } from 'lucide-react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const NewGroup = ({ connections, setOpenNewGroupSelector }) => {
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [groupName, setGroupName] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
+
+  const navigate=useNavigate();
 
   const handleUserSelect = (user) => {
     if (selectedUsers.find(selected => selected._id === user._id)) {
@@ -39,10 +42,11 @@ const NewGroup = ({ connections, setOpenNewGroupSelector }) => {
       
       if (response.data) {
         setOpenNewGroupSelector(false);
+        navigate('/messages');
       }
     } catch (error) {
       setError('Failed to create group. Please try again.');
-      console.log(error);
+      console.error('Create group error:', error);
     }
   };
 

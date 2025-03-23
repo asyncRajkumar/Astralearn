@@ -34,7 +34,7 @@ const Events = () => {
         setAllEvents(res.data?.events);
       }
     } catch (error) {
-      console.log(error);
+      console.log("getAllEvents :",error);
     }
   }
 
@@ -60,6 +60,7 @@ const Events = () => {
         setAllEvents([...data]);
       }
     } catch (error) {
+      console.log("deleteEvent :",error);
       if(error.response?.data){
         toast.error(error.response?.data?.message);
       }
@@ -81,6 +82,7 @@ const Events = () => {
         setAllEvents([...updatedEvents]);
       }
     } catch (error) {
+      console.log("joinEvent :",error);
       if(error.response?.data){
         toast.error(error.response?.data?.message);
       }
@@ -113,13 +115,13 @@ const Events = () => {
       {yourEvents.length > 0 && <div className='bg-white text-blue-600 text-lg sm:text-2xl p-4 text-center font-bold mb-4'>Your Events</div>}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {yourEvents?.map(event => (
-          <EventCard key={event._id} event={event} authUser={authUser} setEventData={setEventData} setShowAddEvent={setShowAddEvent} setEventStatus={setEventStatus} deleteEvent={deleteEvent}/>
+          <EventCard key={event.id} event={event} authUser={authUser} setEventData={setEventData} setShowAddEvent={setShowAddEvent} setEventStatus={setEventStatus} deleteEvent={deleteEvent}/>
         ))}
       </div>
       {othersEvents.length > 0 && <div className='bg-white text-blue-600 text-lg sm:text-2xl p-4 text-center font-bold my-4'>All Other Upcoming Events</div>}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {othersEvents?.map(event => (
-          <EventCard key={event._id} event={event} authUser={authUser} joinEvent={joinEvent}/>
+          <EventCard key={event.id} event={event} authUser={authUser} joinEvent={joinEvent}/>
         ))}
       </div>
     </div>

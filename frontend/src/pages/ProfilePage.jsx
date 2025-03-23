@@ -2,23 +2,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { axiosInstance } from "../lib/axios";
 
-import { useState } from "react";
 import toast from "react-hot-toast";
-import AboutSection from "../components/AboutSection";
-import ChatRoom from "../components/ChatRoom";
-import EducationSection from "../components/EducationSection";
-import CourseSection from "../components/profileComponents/CourseSection";
-import FollowersSection from "../components/profileComponents/FollowersSection";
+import Certificate from "../components/profileComponents/Certificate";
+import Course from "../components/profileComponents/Course";
+import Education from "../components/profileComponents/Education";
+import Experience from "../components/profileComponents/Experience";
+import InternshipProfile from "../components/profileComponents/InternshipProfile";
+import Posts from "../components/profileComponents/Posts";
 import ProfileHeader from "../components/profileComponents/ProfileHeader";
-import ProfileNavbar from "../components/profileComponents/ProfileNavbar";
-import SkillsSection from "../components/profileComponents/SkillsSection";
+import Skill from "../components/profileComponents/Skill";
 
 
 const ProfilePage = () => {
   const { username } = useParams();
   const queryClient = useQueryClient();
-
-  const [activeNav, setActiveNav] = useState("myinfo");
 
   const { data: authUser, isLoading } = useQuery({
     queryKey: ["authUser"],
@@ -48,36 +45,24 @@ const ProfilePage = () => {
     updateProfile(updatedData);
   };
 
+  console.log("User Data Profile Page:",userData)
 
   return (
     <div className="max-w-4xl mx-auto sm:p-4">
       <ProfileHeader userData={userData} isOwnProfile={isOwnProfile} onSave={handleSave} />
-      <hr className="border-b-2 border-slate-950" />
-      <ProfileNavbar
-        activeNav={activeNav}
-        userData={userData}
-        isOwnProfile={isOwnProfile}
-        onSave={handleSave}
-        setActiveNav={setActiveNav}
-      />
-      {(activeNav === "myinfo" && userData.type==='Provider') &&
-	  <>
-		<AboutSection userData={userData} isOwnProfile={isOwnProfile} onSave={handleSave} />
-		<EducationSection userData={userData} isOwnProfile={isOwnProfile} onSave={handleSave} />
-	  </>}
-	  {
-		(activeNav === "myinfo" && userData.type==='Seeker') && 
-		<>
-		<AboutSection userData={userData} isOwnProfile={isOwnProfile} onSave={handleSave} />
-		<EducationSection userData={userData} isOwnProfile={isOwnProfile} onSave={handleSave} />
-        <SkillsSection userData={userData} isOwnProfile={isOwnProfile} onSave={handleSave} />
-	  </>
-	  }
-	   
-
-      {activeNav === "followers" && <FollowersSection userData={userData} />}
-      {activeNav === "courses" && <CourseSection userData={userData} isOwnProfile={isOwnProfile}/>}
-      {activeNav === "chats" && <ChatRoom />}
+      <Posts user={userData}/>
+      <Skill user={userData} isOwnProfile={isOwnProfile}/>
+      <Education user={userData} isOwnProfile={isOwnProfile}/>
+      <Certificate user={userData} isOwnProfile={isOwnProfile}/>
+      {
+        userData.type === 'Provider' && (
+       <>
+          <Experience user={userData} isOwnProfile={isOwnProfile}/>
+          <Course user={userData} isOwnProfile={isOwnProfile}/>
+          <InternshipProfile user={userData} isOwnProfile={isOwnProfile}/>
+       </>
+        )
+      }
 
     </div>
   );

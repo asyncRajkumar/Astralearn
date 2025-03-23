@@ -1,3 +1,4 @@
+
 import axios from 'axios';
 import {
   Calendar,
@@ -99,6 +100,7 @@ const AddEvent = ({onClose,addNewEvent,eventData, setEventData,eventStatus}) => 
         onClose();
       }
     } catch (error) {
+      console.log("create event :",error);
       if(error.response?.data){
         toast.error(error.response?.data?.message);
       }

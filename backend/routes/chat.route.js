@@ -10,4 +10,3 @@ router.post('/createGroup',protectRoute, createGroupChat);
 router.get('/allChats',protectRoute, fetchChats);//Either one-to-one or groups chat means groups
 
 export default router;
-
