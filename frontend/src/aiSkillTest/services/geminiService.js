@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const GEMINI_API_KEY = '';
+const GEMINI_API_KEY = 'AIzaSyAan7K5fbI_WT0mkD6MgEs28e-zDlY1Eyg';
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 const generatePrompt = (skillInterest, testType, knowledgeLevel) => {
