@@ -66,7 +66,7 @@ const InternshipProfile = ({ user, isOwnProfile }) => {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-rows-1 md:grid-rows-2 gap-2">
           {internship.map((item, index) => (
             <InternshipCard key={index} internship={item} setIsOpen={setIsOpen} setInitialData={setInitialData} isOwnProfile={isOwnProfile} refreshList={getInternship} />
           ))}
