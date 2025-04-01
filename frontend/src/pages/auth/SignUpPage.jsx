@@ -7,9 +7,18 @@ const SignUpPage = () => {
 	return (
 		<div className='min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8'>
 			<div className='sm:mx-auto sm:w-full sm:max-w-md'>
-			<h2 className="text-4xl font-bold text-gray-700 leading-snug text-center">
-						  Your Journey to Success Starts Here.
-		   </h2>
+
+			{type === "Seeker" && (
+          <h2 className="text-4xl font-bold text-gray-700 leading-snug text-center">
+           Your Path to Opportunity Begins Here.
+          </h2>
+        )}    
+
+		{type === "Provider" && (
+          <h2 className="text-4xl font-bold text-gray-700 leading-snug text-center">
+           Empower Talent, Build the Future.
+          </h2>
+        )}                       
 			</div>
 			<div className='mt-8 sm:mx-auto sm:w-full sm:max-w-md shadow-md'>
 				<div className='bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10'>
