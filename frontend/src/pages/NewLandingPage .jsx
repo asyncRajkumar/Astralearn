@@ -4,163 +4,193 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
+import { Users, BookOpen, Briefcase, GraduationCap } from 'lucide-react';
 
 const NewLandingPage = () => {
   return (
-    <div className="relative w-full min-h-screen bg-white flex flex-col items-center">
+    <div className="relative w-full min-h-screen bg-gradient-to-b from-white to-blue-50 flex flex-col items-center">
       {/* Navbar */}
-      <div className="w-full flex justify-between items-center p-3 sm:p-6 border-b">
-        <h1 className="font-bold text-blue-700 w-32 sm:w-52">
-          <img src="/Logo.png" className="w-full h-auto"/>
-        </h1>
-        <div className="flex items-center space-x-3 sm:space-x-6">
-          <div className="flex space-x-2 sm:space-x-4 text-black font-semibold">
-            <div className="text-center">
+      <div className="w-full flex justify-between items-center p-4 sm:p-6 border-b bg-white/80 backdrop-blur-sm fixed top-0 z-50">
+        <Link to="/" className="font-bold text-blue-700">
+          <img src="/Logo.png" alt="AstraLearn" className="w-32 sm:w-52 h-auto"/>
+        </Link>
+        <div className="flex items-center space-x-4 sm:space-x-8">
+          <div className="flex space-x-4 sm:space-x-6 text-gray-700">
+            <div className="text-center cursor-pointer hover:text-blue-600 transition-colors">
               <img 
                 src="/Rectangle2.png"
                 alt="People" 
                 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto" 
               />
-              <p className="hidden sm:block">People</p>
+              <p className="hidden sm:block text-sm mt-1">People</p>
             </div>
-            <div className="text-center">
+            <div className="text-center cursor-pointer hover:text-blue-600 transition-colors">
               <img 
                 src="/Rectangle3.png" 
                 alt="Learning" 
                 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto" 
               />
-              <p className="hidden sm:block">Learning</p>
+              <p className="hidden sm:block text-sm mt-1">Learning</p>
             </div>
-            <div className="text-center">
+            <div className="text-center cursor-pointer hover:text-blue-600 transition-colors">
               <img 
                 src="/Rectangle4.png" 
                 alt="Jobs" 
                 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto" 
               />
-              <p className="hidden sm:block">Internships</p>
+              <p className="hidden sm:block text-sm mt-1">Internships</p>
             </div>
-            <div className="text-center">
+            <div className="text-center cursor-pointer hover:text-blue-600 transition-colors">
               <img 
                 src="/Rectangle5.png" 
                 alt="Training" 
                 className="w-6 h-6 sm:w-8 sm:h-8 mx-auto" 
               />
-              <p className="hidden sm:block">Training</p>
+              <p className="hidden sm:block text-sm mt-1">Training</p>
             </div>
           </div>
-          <div className="hidden sm:block border border-r-slate-700 h-11"></div>
+          <div className="hidden sm:block h-8 w-px bg-gray-300"></div>
           <Link 
-            to='/type' 
-            className="hidden sm:block text-lg font-bold"
+            to="/type" 
+            className="hidden sm:block text-blue-600 hover:text-blue-700 font-semibold transition-colors"
           >
             Join Now
           </Link>
           <Link 
-            to='/login' 
-            className="border-2 border-blue-500 text-blue-700 px-3 sm:px-6 py-1 sm:py-2 rounded-lg font-bold hover:bg-blue-100 text-sm sm:text-base whitespace-nowrap"
+            to="/login" 
+            className="bg-blue-600 text-white px-4 sm:px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors text-sm sm:text-base whitespace-nowrap shadow-sm"
           >
             Sign In
           </Link>
         </div>
       </div>
 
-      <div className="w-full max-w-7xl mx-auto mt-12 my-auto">
-      <Swiper
-        // modules={[Autoplay, Pagination, Navigation]} //To apply on click slide change
-        modules={[Autoplay, Pagination,Navigation]} //To apply on click slide change
-        spaceBetween={50}
-        slidesPerView={1}
-        // autoplay={{ delay: 3000, disableOnInteraction: false }}
-        autoplay={{
-          delay: 3000,
-          disableOnInteraction: true,
-          pauseOnMouseEnter: true,
-          stopOnLastSlide: false,
-          waitForTransition: true,
-          reverseDirection: false,
-          resumeOnMouseLeave: true    // This will resume autoplay when mouse leaves
-        }}
-        pagination={{ clickable: true }}
-        navigation //To apply on click slide change
-        loop={true}
-        className="rounded-lg shadow-lg"
-      >
-        {/* Slide 1 */}
-      <SwiperSlide>
-          <div className="flex flex-col lg:flex-row items-center justify-center px-8">
-            <div className="text-center lg:text-left max-w-md">
-              <h2 className="text-4xl font-bold text-gray-700 leading-snug text-center">
-                World values what you can do, not just what you know!
-              </h2>
-              <p className="mt-4 text-lg text-gray-600 text-center">
-                New to <span className="font-bold">AstraLearn</span>?{" "}
-                <Link to="/type" className="text-blue-700 font-bold">Join Now</Link>
-              </p>
+      <div className="w-full max-w-7xl mx-auto mt-24 px-4 sm:px-6 lg:px-8 flex items-center justify-center min-h-[calc(100vh-6rem)]">
+        <Swiper
+          modules={[Autoplay, Pagination, Navigation]}
+          spaceBetween={0}
+          slidesPerView={1}
+          autoplay={{
+            delay: 3000,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true
+          }}
+          pagination={{ 
+            clickable: true,
+            bulletActiveClass: 'swiper-pagination-bullet-active bg-blue-600'
+          }}
+          navigation
+          loop={true}
+          className="rounded-xl shadow-xl bg-white w-full"
+        >
+          {/* Slide 1 */}
+          <SwiperSlide>
+            <div className="flex flex-col lg:flex-row items-center justify-center p-8 lg:p-12">
+              <div className="lg:max-w-xl text-center lg:text-left">
+                <h2 className="text-4xl lg:text-5xl font-bold text-gray-800 leading-tight">
+                  World values what you can <span className="text-blue-600">do</span>, not just what you know!
+                </h2>
+                <p className="mt-6 text-lg text-gray-600">
+                  New to <span className="font-bold">AstraLearn</span>?{" "}
+                  <Link to="/type" className="text-blue-600 font-bold hover:text-blue-700 transition-colors">
+                    Join Now
+                  </Link>
+                </p>
+              </div>
+              <div className="mt-8 lg:mt-0 lg:ml-12">
+                <img 
+                  src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80"
+                  alt="Skills vs Degrees" 
+                  className="w-full max-w-lg rounded-lg shadow-lg object-cover"
+                  loading="lazy"
+                />
+              </div>
             </div>
-            <div className="mt-8 lg:mt-0 lg:ml-12">
-              <img src="/tempImageQVC8FW.png" alt="Skills vs Degrees" className="w-full max-w-2xl rounded-lg" />
-            </div>
-          </div>
-        </SwiperSlide>
+          </SwiperSlide>
 
-        {/* Slide 2 */}
-        <SwiperSlide>
-          <div className="flex flex-col lg:flex-row items-center justify-center px-8">
-            <div className="text-center lg:text-left max-w-md">
-              <h2 className="text-4xl font-bold text-gray-700 leading-snug text-center">
-                Master any skill, anytime, anywhere – Distraction-free!
-              </h2>
-              <p className="mt-4 text-lg text-gray-600 text-center">
-                New to <span className="font-bold">AstraLearn</span>?{" "}
-                <Link to="/type" className="text-blue-700 font-bold">Join Now</Link>
-              </p>
+          {/* Slide 2 */}
+          <SwiperSlide>
+            <div className="flex flex-col lg:flex-row items-center justify-center p-8 lg:p-12">
+              <div className="lg:max-w-xl text-center lg:text-left">
+                <h2 className="text-4xl lg:text-5xl font-bold text-gray-800 leading-tight">
+                  Master any skill, anytime, anywhere – <span className="text-blue-600">Distraction-free!</span>
+                </h2>
+                <p className="mt-6 text-lg text-gray-600">
+                  New to <span className="font-bold">AstraLearn</span>?{" "}
+                  <Link to="/type" className="text-blue-600 font-bold hover:text-blue-700 transition-colors">
+                    Join Now
+                  </Link>
+                </p>
+              </div>
+              <div className="mt-8 lg:mt-0 lg:ml-12">
+                <img 
+                  src="https://images.unsplash.com/photo-1513258496099-48168024aec0?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80"
+                  alt="Learning" 
+                  className="w-full max-w-lg rounded-lg shadow-lg object-cover"
+                  loading="lazy"
+                />
+              </div>
             </div>
-            <div className="mt-8 lg:mt-0 lg:ml-12">
-              <img src="/tempImagen3dNmU.png" alt="Learning" className="w-full max-w-2xl rounded-lg" />
-            </div>
-          </div>
-        </SwiperSlide>
+          </SwiperSlide>
 
-        {/* Slide 3 */}
-        <SwiperSlide>
-          <div className="flex flex-col lg:flex-row items-center justify-center px-8">
-            <div className="text-center lg:text-left max-w-md">
-              <h2 className="text-4xl font-bold text-gray-700 leading-snug text-center">
-                Connect, learn, and grow together. Whether 1-on-1, in groups, or through peer insights
-              </h2>
-              <p className="mt-4 text-lg text-gray-600 text-center">
-                New to <span className="font-bold">AstraLearn</span>?{" "}
-                <Link to="/type" className="text-blue-700 font-bold">Join Now</Link>
-              </p>
+          {/* Slide 3 */}
+          <SwiperSlide>
+            <div className="flex flex-col lg:flex-row items-center justify-center p-8 lg:p-12">
+              <div className="lg:max-w-xl text-center lg:text-left">
+                <h2 className="text-4xl lg:text-5xl font-bold text-gray-800 leading-tight">
+                  Connect, learn, and grow <span className="text-blue-600">together</span>
+                </h2>
+                <p className="mt-6 text-lg text-gray-600">
+                  New to <span className="font-bold">AstraLearn</span>?{" "}
+                  <Link to="/type" className="text-blue-600 font-bold hover:text-blue-700 transition-colors">
+                    Join Now
+                  </Link>
+                </p>
+              </div>
+              <div className="mt-8 lg:mt-0 lg:ml-12">
+                <img 
+                  src="https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80"
+                  alt="Community Learning" 
+                  className="w-full max-w-lg rounded-lg shadow-lg object-cover"
+                  loading="lazy"
+                />
+              </div>
             </div>
-            <div className="mt-8 lg:mt-0 lg:ml-12">
-              <img src="/tempImagewOETr1.png" alt="Community Learning" className="w-full max-w-2xl rounded-lg" />
-            </div>
-          </div>
-        </SwiperSlide>
+          </SwiperSlide>
 
-      {/* Slide 4 */}
-      <SwiperSlide>
-          <div className="flex flex-col lg:flex-row items-center justify-center px-8">
-            <div className="text-center lg:text-left max-w-md">
-              <h2 className="text-4xl font-bold text-gray-700 leading-snug text-center">
-              Your Journey to Success Starts Here.
-              </h2>
-              <p className="p-1 w-[80%] mx-auto text-lg text-center border-2 border-black rounded-xl flex justify-center gap-2 items-center cursor-pointer"><img className="w-7 h-7" src="/googleIcon.png"/><p>Continue With Google</p></p>
-              <p className="p-1 w-[80%] mx-auto text-lg text-center border-2 border-black rounded-xl my-2 cursor-pointer">SignIn With email</p>
-              <p className="p text-center">By clicking Continue to join or sign in, you agree to EduVerse’s <span className="text-[#110CF6] font-bold cursor-pointer">User Agreement , Privacy Policy</span>, and <span className="text-[#110CF6] font-bold cursor-pointer">Cookie Policy.</span></p>
-              <p className="mt-1 text-lg text-gray-600 text-center">
-                New to <span className="font-bold">AstraLearn</span>?{" "}
-                <Link to="/type" className="text-blue-700 font-bold">Join Now</Link>
-              </p>
+          {/* Slide 4 */}
+          <SwiperSlide>
+            <div className="flex flex-col lg:flex-row items-center justify-center p-8 lg:p-12">
+              <div className="lg:max-w-xl space-y-6">
+                <h2 className="text-4xl lg:text-5xl font-bold text-gray-800 leading-tight text-center lg:text-left">
+                  Your Journey to Success Starts <span className="text-blue-600">Here</span>
+                </h2>
+                <button className="w-full py-3 px-4 flex items-center justify-center space-x-3 border-2 border-gray-300 rounded-xl hover:border-gray-400 transition-colors">
+                  <img src="/googleIcon.png" alt="Google" className="w-6 h-6" />
+                  <span className="text-gray-700 font-medium">Continue with Google</span>
+                </button>
+                <button className="w-full py-3 px-4 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors">
+                  Sign in with Email
+                </button>
+                <p className="text-sm text-gray-600 text-center">
+                  By continuing, you agree to AstraLearn's{" "}
+                  <Link to="/terms" className="text-blue-600 hover:text-blue-700">User Agreement</Link>,{" "}
+                  <Link to="/privacy" className="text-blue-600 hover:text-blue-700">Privacy Policy</Link>, and{" "}
+                  <Link to="/cookies" className="text-blue-600 hover:text-blue-700">Cookie Policy</Link>.
+                </p>
+              </div>
+              <div className="mt-8 lg:mt-0 lg:ml-12">
+                <img 
+                  src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80"
+                  alt="Login" 
+                  className="w-full max-w-lg rounded-lg shadow-lg object-cover"
+                  loading="lazy"
+                />
+              </div>
             </div>
-            <div className="mt-8 lg:mt-0 lg:ml-12">
-              <img src="/loginSideimg.png" alt="Skills vs Degrees" className="w-full max-w-2xl rounded-lg" />
-            </div>
-          </div>
-        </SwiperSlide>
-      </Swiper>
-    </div>
+          </SwiperSlide>
+        </Swiper>
+      </div>
     </div>
   );
 };

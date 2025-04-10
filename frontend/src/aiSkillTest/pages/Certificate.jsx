@@ -3,7 +3,7 @@ import { jsPDF } from 'jspdf';
 import { Award, Download } from 'lucide-react';
 import { useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-
+import Profile from './Profile.jsx';
 function Certificate() {
   const location = useLocation();
   const certificateRef = useRef(null);
@@ -55,7 +55,7 @@ function Certificate() {
           <div className="mb-8">
             <h1 className="text-4xl font-bold text-gray-800 mb-4">Certificate of Achievement</h1>
             <p className="text-xl text-gray-600">This certifies that</p>
-            <p className="text-3xl font-semibold my-6 text-indigo-700">John Doe</p>
+            <p className="text-3xl font-semibold my-6 text-indigo-700">Profile.user.name</p>
             <p className="text-xl text-gray-600">has successfully completed the</p>
             <p className="text-2xl font-bold text-gray-800 my-6">{results.skillArea} {results.testType}</p>
             <p className="text-xl text-gray-600">with an outstanding score of</p>
