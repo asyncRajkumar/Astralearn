@@ -1,15 +1,21 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const GEMINI_API_KEY = '';
+const GEMINI_API_KEY = 'AIzaSyCLPk_opopH8pil2SB6BX_NRHSJ2PmsgGY';
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
-const generatePrompt = (skillInterest, testType, knowledgeLevel) => {
+const generatePrompt = (skillInterest, testType, knowledgeLevel, userInput = '') => {
   return `Generate a ${testType} test for ${skillInterest} at ${knowledgeLevel} level. 
   ${getTestTypeSpecificPrompt(testType)}
-  Format the response in JSON with the following structure based on test type:
+  
+  STRICT LANGUAGE RULES:
+  1. Respond in same language as: "${userInput}"
+  2. Keep JSON structure and code terms in English
+  3. Never mix languages unless input does
+
+  Required JSON format:
   ${getExpectedResponseFormat(testType)}
   
-  IMPORTANT: 
+  IMPORTANT:
   1. Response MUST be valid JSON
   2. Response MUST match the exact structure shown above
   3. DO NOT include any explanatory text before or after the JSON
@@ -140,8 +146,9 @@ const sanitizeAndParseJSON = (text) => {
   }
 };
 
-const generateEvaluationPrompt = (questions, userAnswers, testType) => {
-  return `Evaluate these answers for a ${testType} test:
+
+const generateEvaluationPrompt = (questions, userAnswers, testType, userInput = '') => {
+  return `Evaluate these answers while matching this language style: "${userInput}"
   Questions: ${JSON.stringify(questions)}
   User Answers: ${JSON.stringify(userAnswers)}
   
@@ -159,19 +166,17 @@ const generateEvaluationPrompt = (questions, userAnswers, testType) => {
     ]
   }
   
-  IMPORTANT:
-  1. Response MUST be valid JSON
-  2. Response MUST match the exact structure shown above
-  3. DO NOT include any text before or after the JSON
-  4. DO NOT include markdown code blocks
-  5. ONLY return the JSON object`;
+  SPECIAL INSTRUCTIONS:
+  1. Match the language style of: "${userInput}"
+  2. Keep JSON structure in English
+  3. Response MUST be valid JSON
+  4. ONLY return the JSON object`;
 };
 
-export const generateQuestions = async (skillInterest, testType, knowledgeLevel) => {
+export const generateQuestions = async (skillInterest, testType, knowledgeLevel, userInput = '') => {
   try {
-    // Use a supported model
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' }); // Updated model
-    const prompt = generatePrompt(skillInterest, testType, knowledgeLevel);
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const prompt = generatePrompt(skillInterest, testType, knowledgeLevel, userInput);
     
     const result = await model.generateContent(prompt);
     const response = await result.response;
@@ -184,37 +189,16 @@ export const generateQuestions = async (skillInterest, testType, knowledgeLevel)
   }
 };
 
-
-export const evaluateAnswers = async (questions, userAnswers, testType) => {
+export const evaluateAnswers = async (questions, userAnswers, testType, userInput = '') => {
   try {
-    if (!questions || questions.length === 0) {
-      throw new Error('No questions to evaluate');
-    }
-
-    if (Object.keys(userAnswers).length === 0) {
-      throw new Error('No answers provided for evaluation');
-    }
-
-    // const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' }); // Updated model
-
-    const prompt = generateEvaluationPrompt(questions, userAnswers, testType);
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const prompt = generateEvaluationPrompt(questions, userAnswers, testType, userInput);
     
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
     
-    const parsed = sanitizeAndParseJSON(text);
-    
-    // Validate evaluation response structure
-    if (typeof parsed.score !== 'number' || 
-        typeof parsed.percentage !== 'number' || 
-        !Array.isArray(parsed.detailedFeedback) ||
-        !parsed.feedback) {
-      throw new Error('Invalid evaluation response structure');
-    }
-    
-    return parsed;
+    return sanitizeAndParseJSON(text);
   } catch (error) {
     console.error('Error evaluating answers:', error);
     throw new Error(`Failed to evaluate answers: ${error.message}`);

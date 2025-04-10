@@ -2,51 +2,71 @@ import {
 	GoogleGenerativeAI,
 	HarmBlockThreshold,
 	HarmCategory,
-} from '@google/generative-ai';
-
-const MODEL_NAME = 'gemini-1.5-flash';
-const API_KEY = import.meta.env.VITE_GEMINI_KEY;
-
-
-async function runChat(prompt) {
+  } from '@google/generative-ai';
+  
+  const MODEL_NAME = 'gemini-1.5-flash';
+  const API_KEY = import.meta.env.VITE_GEMINI_KEY;
+  
+  // Added language detection function
+  const detectLanguage = (text) => {
+	if (/[\u0900-\u097F]/.test(text)) return 'HINDI';
+	if (/[\u0C00-\u0C7F]/.test(text)) return 'TELUGU';
+	return 'ENGLISH';
+  };
+  
+  async function runChat(prompt) {
 	const genAI = new GoogleGenerativeAI(API_KEY);
 	const model = genAI.getGenerativeModel({ model: MODEL_NAME });
-
+  
 	const generationConfig = {
-		temperature: 0.9,
-		topK: 1,
-		topP: 1,
-		maxOutputTokens: 2048,
+	  temperature: 0.9,
+	  topK: 1,
+	  topP: 1,
+	  maxOutputTokens: 2048,
 	};
-
+  
 	const safetySettings = [
-		{
-			category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-			threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
-		},
-		{
-			category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-			threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
-		},
-		{
-			category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-			threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
-		},
-		{
-			category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-			threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
-		},
+	  {
+		category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+		threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+	  },
+	  {
+		category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+		threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+	  },
+	  {
+		category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+		threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+	  },
+	  {
+		category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+		threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+	  },
 	];
-
+  
+	const detectedLanguage = detectLanguage(prompt);
+	const systemInstruction = {
+	  parts: [{
+		text: `You are AstraLearn's AI Guru. Strict rules:
+		1. Respond in ${detectedLanguage} matching the user's input style
+		2. Keep technical terms in English with local explanation
+			Example: ${detectedLanguage === 'HINDI' ? '"लूप (loop) का उपयोग..."' : '"లూప్ (loop) ఉపయోగం..."'}
+		3. Never mix languages unless user did first
+		4. If user input is in Hinglish, respond in Hinglish
+		5. For unclear inputs, ask for clarification in ${detectedLanguage}`
+		}]
+	};
+  
 	const chat = model.startChat({
-		generationConfig,
-		safetySettings,
-		history: [],
+	  generationConfig,
+	  safetySettings,
+	  history: [],
+	  systemInstruction,
 	});
-
+  
 	const result = await chat.sendMessage(prompt);
 	const response = result.response;
 	return response.text();
-}
-
-export default runChat;
+  }
+  
+  export default runChat;
