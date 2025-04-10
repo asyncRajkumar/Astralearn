@@ -84,15 +84,15 @@ export default function Sidebar({ user }) {
 
       {/* Additional Links */}
       <div className="border-t border-t-black my-4 py-2 text-center">
-        {user.type==='Provider' &&  <p className="text-lg font-semibold">Pages</p>}
-        <p className="text-lg font-semibold">Groups</p>
+        {/* {user.type==='Provider' &&  <p className="text-lg font-semibold">Pages</p>} */}
+        {/* <p className="text-lg font-semibold">Groups</p> */}
         <Link to='/events' className="text-lg font-semibold">Events</Link>
-        <p className="text-lg font-semibold">Workshops</p>
-        <p className="text-lg font-semibold">Internships</p>
-        {
+        {/* <p className="text-lg font-semibold">Workshops</p>
+        <p className="text-lg font-semibold">Internships</p> */}
+        {/* {
           user.type==='Seeker' ?  <p className="text-lg font-semibold">**Attend**</p> :
           <p className="text-lg font-semibold">**Create**</p>
-        }
+        } */}
        
       </div>
     </div>
