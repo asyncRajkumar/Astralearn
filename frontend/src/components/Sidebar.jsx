@@ -19,6 +19,9 @@ export default function Sidebar({ user }) {
         <Link to="/aiskill/assessment" className="text-lg font-semibold flex justify-center items-center">
           Skill Test
         </Link>
+        <Link to="/aitutor/role-selection" className="text-lg font-semibold flex justify-center items-center">
+          AI Tutor
+        </Link>
         {
           user.type === 'Seeker' ? (
             <Link to='/aiguru' className="text-lg font-semibold cursor-pointer">AI Guru</Link>

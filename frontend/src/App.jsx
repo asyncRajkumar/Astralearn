@@ -31,6 +31,15 @@ import NotificationsPage from "./pages/NotificationsPage";
 import PostPage from "./pages/PostPage";
 import ProfilePage from "./pages/ProfilePage";
 
+// Import AI Tutor components
+import AITutor from "./aiTutor/AITutor";
+import RoleSelectionPage from "./aiTutor/pages/RoleSelectionPage";
+import CurrentCoursePage from "./aiTutor/pages/CurrentCoursePage";
+import CreateCoursePage from "./aiTutor/pages/CreateCoursePage";
+import CourseLibraryPage from "./aiTutor/pages/CourseLibraryPage";
+import CourseDetailPage from "./aiTutor/pages/CourseDetailPage";
+import ModuleDetailPage from "./aiTutor/pages/ModuleDetailPage";
+
 const clientId = import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID;
 
 function App() {
@@ -84,6 +93,17 @@ function App() {
 							<Route path="recommendations" element={<Recommendations />} />
 							<Route path="progress" element={<Progress />} />
 							<Route path="certificate" element={<Certificate />} />
+						</Route>
+						
+						{/* AI Tutor Routes */}
+						<Route path="/aitutor/role-selection" element={<RoleSelectionPage />} />
+						<Route path="/aitutor" element={<AITutor />}>
+							<Route path="current-course" element={<CurrentCoursePage />} />
+							<Route path="create-course" element={<CreateCoursePage />} />
+							<Route path="course-library" element={<CourseLibraryPage />} />
+							<Route path="course/:courseId" element={<CourseDetailPage />} />
+							<Route path="course/:courseId/module/:moduleId" element={<ModuleDetailPage />} />
+							<Route path="course/:courseId/module/:moduleId/lesson/:lessonId" element={<ModuleDetailPage />} />
 						</Route>
 					</Routes>
 				</TestProvider>
