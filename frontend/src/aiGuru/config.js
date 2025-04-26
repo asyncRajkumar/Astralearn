@@ -4,7 +4,7 @@ import {
 	HarmCategory,
   } from '@google/generative-ai';
   
-  const MODEL_NAME = 'gemini-1.5-flash';
+  const MODEL_NAME = 'gemini-2.0-flash';
   const API_KEY = import.meta.env.VITE_GEMINI_KEY;
   
   // Added language detection function

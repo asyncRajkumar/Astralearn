@@ -50,6 +50,7 @@ const createGroupChat = async (req, res) => {
 
 const fetchChats = async (req, res) => {
     try {
+        
         const chats = await Chat.find({
             users: { $elemMatch: { $eq: req.user._id } }
         }).populate('users', '-password')

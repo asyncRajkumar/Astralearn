@@ -7,22 +7,25 @@ import OTP from "../models/otp.model.js";
 import User from "../models/user.model.js";
 
 import dotenv from 'dotenv';
+import { protectRoute } from "../middleware/auth.middleware.js";
 
 dotenv.config();
 
 const transporter=nodemailer.createTransport({
-	 host:"smtp.gmail.com",
-	 port:587,
+	 host: process.env.SMTP_HOST,
+	 port: process.env.SMTP_PORT,
+	
 	 secure:false,
 	 auth:{
 		user:process.env.SMTP_USER,
-		pass:process.env.SMTP_PASS
+		pass:process.env.SMTP_PASS,
+		
 	 },
 });
 
 const sendOTPEmail=async(email,otp)=>{
 	const mailOptions={
-        from:process.env.SMTP_USER,
+        from:"mailtrap@demomailtrap.com",
 		to:email,
 		subject:"Your Password Reset OTP",
 		html: `<p>Your OTP for password reset is: <strong>${otp}</strong></p>
@@ -92,7 +95,7 @@ const generateOtp=()=>{
 
 const sendEmailAuthenticationOtp=async(email,otp)=>{
 	const mailOptions={
-		from:process.env.SMTP_USER,
+		from:process.env.EMAIL_FROM,
 		to:email,
 		subject: 'Email Verification OTP',
 		html: `
