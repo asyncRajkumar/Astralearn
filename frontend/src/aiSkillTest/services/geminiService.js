@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const GEMINI_API_KEY = 'AIzaSyCLPk_opopH8pil2SB6BX_NRHSJ2PmsgGY';
+const GEMINI_API_KEY =import.meta.env.VITE_GEMINI_KEY;
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 const generatePrompt = (skillInterest, testType, knowledgeLevel, userInput = '') => {
@@ -175,7 +175,7 @@ const generateEvaluationPrompt = (questions, userAnswers, testType, userInput = 
 
 export const generateQuestions = async (skillInterest, testType, knowledgeLevel, userInput = '') => {
   try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
     const prompt = generatePrompt(skillInterest, testType, knowledgeLevel, userInput);
     
     const result = await model.generateContent(prompt);
