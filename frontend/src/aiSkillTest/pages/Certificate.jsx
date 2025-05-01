@@ -1,9 +1,9 @@
-import html2canvas from 'html2canvas';
+import html2canvas from 'html2canvas-pro';
 import { jsPDF } from 'jspdf';
 import { Award, Download } from 'lucide-react';
 import { useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import Profile from './Profile.jsx';
+// import Profile from './Profile.jsx';
 function Certificate() {
   const location = useLocation();
   const certificateRef = useRef(null);
@@ -19,22 +19,50 @@ function Certificate() {
   const downloadCertificate = async () => {
     try {
       const certificate = certificateRef.current;
+      if (!certificate) {
+        throw new Error("Certificate element not found.");
+      }
+  
       const canvas = await html2canvas(certificate, {
         scale: 2,
-        logging: false,
-        useCORS: true
+        logging: true,
+        useCORS: true,
+        allowTaint: false,
       });
-
-      const imgWidth = 210; // A4 width in mm
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      const pdf = new jsPDF('l', 'mm', 'a4');
+  
+      // Validate canvas
+      if (canvas.width === 0 || canvas.height === 0) {
+        throw new Error("Canvas rendering failed.");
+      }
+  
       const imgData = canvas.toDataURL('image/png');
-
-      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      pdf.save(`AstraLearn-${results.skillArea}-Certificate.pdf`);
+      if (!imgData.includes('data:image/png')) {
+        throw new Error("Failed to generate image data.");
+      }
+  
+      // PDF setup
+      const pdf = new jsPDF('l', 'mm', 'a4');
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight(); 
+     
+      const imgRatio = canvas.width / canvas.height;
+      let imgWidth = pageWidth;
+      let imgHeight = imgWidth / imgRatio;
+  
+      if (imgHeight > pageHeight) {
+        imgHeight = pageHeight;
+        imgWidth = imgHeight * imgRatio;
+      }
+  
+      // Center image
+      const x = (pageWidth - imgWidth) / 2;
+      const y = (pageHeight - imgHeight) / 2;
+  
+      pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
+      pdf.save(`AstraLearn-${results?.skillArea || 'Certificate'}.pdf`);
     } catch (error) {
       console.error('Error generating certificate:', error);
-      alert('Failed to download certificate. Please try again.');
+      alert('Failed to download certificate. Please check the console for details.');
     }
   };
 
