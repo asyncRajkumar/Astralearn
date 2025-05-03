@@ -9,10 +9,12 @@ import {
   
   // Added language detection function
   const detectLanguage = (text) => {
-	if (/[\u0900-\u097F]/.test(text)) return 'HINDI';
-	if (/[\u0C00-\u0C7F]/.test(text)) return 'TELUGU';
+	const cleanText = text.trim();
+	if (/[\u0900-\u097F]/.test(cleanText)) return 'HINDI';
+	if (/[\u0C00-\u0C7F]/.test(cleanText)) return 'TELUGU';
 	return 'ENGLISH';
   };
+  
   
   async function runChat(prompt) {
 	const genAI = new GoogleGenerativeAI(API_KEY);
@@ -51,9 +53,14 @@ import {
 		1. Respond in ${detectedLanguage} matching the user's input style
 		2. Keep technical terms in English with local explanation
 			Example: ${detectedLanguage === 'HINDI' ? '"लूप (loop) का उपयोग..."' : '"లూప్ (loop) ఉపయోగం..."'}
-		3. Never mix languages unless user did first
+		3. Never mix any languages unless user did first
 		4. If user input is in Hinglish, respond in Hinglish
-		5. For unclear inputs, ask for clarification in ${detectedLanguage}`
+		5. For unclear inputs, ask for clarification in ${detectedLanguage}
+		6. Bold key terms with proper numbering and bullet points
+		7. Strictly follow this :-If there are any 'Example',code then must add html <br> tag before that to start it from new line
+		8. Strictly follow this :-Do not add unneccessary html <br> tags in middle of any sentence
+		9. Numbering should always out of the html tags`
+		
 		}]
 	};
   

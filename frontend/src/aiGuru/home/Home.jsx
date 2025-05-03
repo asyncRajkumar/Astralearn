@@ -176,6 +176,8 @@ import { useNavigate } from 'react-router-dom';
 import { assets } from "../../assets/assets";
 import { appContext } from '../../context/appContext';
 import './home.css';
+import MarkdownRenderer from './MarkdownRenderer';
+
 
 function Home() {
     const {
@@ -322,6 +324,13 @@ function Home() {
         onSent();
     };
 
+    
+// // Function to remove HTML tags
+// const removeHtmlTags = (text) => {
+//     return text.replace(/<[^>]*>/g, '');  // This regex removes HTML tags
+//   };
+
+
     return (
         <div className={`main ${theme}`}>
             <div className='nav'>
@@ -353,8 +362,15 @@ function Home() {
                                     <hr />
                                 </div>
                             ) : (
-                                <p dangerouslySetInnerHTML={{ __html: resultData }}></p>
+                                
+                                // <p dangerouslySetInnerHTML={{ __html: resultData }}></p>
+                                // <p style={{ whiteSpace: "pre-wrap" }}>{htmlToReact(resultData)}</p>
+                                <div>
+                                <MarkdownRenderer content={resultData} />
+                                </div>
+                                
                             )}
+                           {/* {console.log(resultData)} */}
                         </div>
                     </div>
                 )}
