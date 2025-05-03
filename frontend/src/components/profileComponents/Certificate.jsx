@@ -1,4 +1,3 @@
-
 import axios from "axios";
 import { Calendar, Edit2Icon, Eye, EyeOff, LoaderCircleIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -15,7 +14,7 @@ const Certificate = ({user,isOwnProfile}) => {
 
     const getCertificates = async () => {
         try {
-            const res = await axios.get(`http://localhost:5000/api/v1/certificate/${user._id}`, { withCredentials: true });
+            const res = await axios.get(`http://localhost:5001/api/v1/certificate/${user._id}`, { withCredentials: true });
             if (res) {
                 setCertificates(res.data.certificates);
             }
@@ -81,7 +80,7 @@ const Certificate = ({user,isOwnProfile}) => {
 
         try {
             setLoading(true);
-            let res = await axios.delete(`http://localhost:5000/api/v1/certificate/${cert._id}`, { withCredentials: true });
+            let res = await axios.delete(`http://localhost:5001/api/v1/certificate/${cert._id}`, { withCredentials: true });
             if (res) {
                 console.log("Deleted certificate:", res);
                 toast.success(res.data?.message);

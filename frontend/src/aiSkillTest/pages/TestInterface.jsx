@@ -28,7 +28,12 @@ function TestInterface() {
   const handleTestComplete = async () => {
     const results = await submitTest();
     if (results) {
-      navigate('/aiskill/results', { state: { results } });
+      navigate('/aiskill/results', { 
+        state: { 
+          results,
+          preferences: preferences  // Pass the preferences to results page
+        }
+      });
     }
   };
 

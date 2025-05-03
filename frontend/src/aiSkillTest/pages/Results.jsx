@@ -7,6 +7,7 @@ function Results() {
   const location = useLocation();
   const { results } = useTest();
   const testResults = location.state?.results || results;
+  const preferences = location.state?.preferences;
 
   if (!testResults) {
     navigate('/aiskill/assessment');
@@ -36,81 +37,85 @@ function Results() {
         score: percentage,
         feedback: testResults.feedback,
         skillAreas: finalSkillAreas,  
-        detailedFeedback: testResults.detailedFeedback
+        detailedFeedback: testResults.detailedFeedback,
+        preferences: preferences
       }
     });
   };
   const handleGetCertificate = () => {
+    // Use the exact skill interest that was typed in the form
+    const skillInterest = preferences?.skillInterest || finalSkillAreas[0] || "General Skills";
+    const testType = preferences?.testType || 'Assessment';
+    
     navigate('/aiskill/certificate', { 
       state: { 
         results: {
-          percentage: percentage, // Use recalculated percentage here
+          percentage: percentage,
           feedback: testResults.feedback,
-          skillArea: finalSkillAreas,
-          testType: location.state?.preferences?.testType || 'Assessment'
-        }
+          skillArea: skillInterest,  // Pass the exact skill that was typed
+          testType: testType
+        },
+        preferences: preferences
       }
     });
   };
 
   return (
-    <div className="bg-white shadow-lg rounded-lg p-8">
-    <div className="text-center mb-8">
-      <h2 className="text-2xl font-bold mb-2">Assessment Complete!</h2>
-      <div className="flex items-center justify-center space-x-2">
-        <p className="text-gray-600">Final Score:</p>
-        <p className="text-3xl font-bold text-indigo-600">{percentage.toFixed(2)}%</p>
-      </div>
-      <p className="text-gray-600 mt-2">{testResults.feedback}</p>
-    </div>
-
-    <div className="space-y-6 mb-8">
-      <h3 className="text-lg font-semibold">Detailed Feedback</h3>
-      {testResults.detailedFeedback.map((feedback, index) => (
-        <div
-          key={index}
-          className={`p-4 rounded-lg ${feedback.correct ? 'bg-green-50' : 'bg-red-50'}`}
-        >
-          <div className="flex items-start space-x-3">
-            {feedback.correct ? (
-              <CheckCircle className="h-6 w-6 text-green-600 mt-1" />
-            ) : (
-              <XCircle className="h-6 w-6 text-red-600 mt-1" />
-            )}
-            <div>
-              <p className={`font-medium ${feedback.correct ? 'text-green-800' : 'text-red-800'}`}>
-                Question {feedback.questionId}
-                {feedback.skillArea && (
-                  <span className="ml-2 text-sm text-gray-600">({feedback.skillArea})</span>
-                )}
-              </p>
-              <p className="text-gray-600 mt-1">{feedback.explanation}</p>
-            </div>
+    <div className="max-w-4xl mx-auto px-4 py-12">
+      <div className="bg-white shadow-lg rounded-lg p-8">
+        <div className="text-center mb-8">
+          <h2 className="text-2xl font-bold mb-2">Assessment Complete!</h2>
+          <div className="flex items-center justify-center space-x-2">
+            <p className="text-gray-600">Final Score:</p>
+            <p className="text-3xl font-bold text-indigo-600">{percentage.toFixed(2)}%</p>
           </div>
+          <p className="text-gray-600 mt-2">{testResults.feedback}</p>
         </div>
-      ))}
-    </div>
+
+        <div className="space-y-6 mb-8">
+          <h3 className="text-lg font-semibold">Detailed Feedback</h3>
+          {testResults.detailedFeedback.map((feedback, index) => (
+            <div
+              key={index}
+              className={`p-4 rounded-lg ${feedback.correct ? 'bg-green-50' : 'bg-red-50'}`}
+            >
+              <div className="flex items-start space-x-3">
+                {feedback.correct ? (
+                  <CheckCircle className="h-6 w-6 text-green-600 mt-1" />
+                ) : (
+                  <XCircle className="h-6 w-6 text-red-600 mt-1" />
+                )}
+                <div>
+                  <p className={`font-medium ${feedback.correct ? 'text-green-800' : 'text-red-800'}`}>
+                    Question {feedback.questionId}
+                    {feedback.skillArea && (
+                      <span className="ml-2 text-sm text-gray-600">({feedback.skillArea})</span>
+                    )}
+                  </p>
+                  <p className="text-gray-600 mt-1">{feedback.explanation}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
   
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <button
-          onClick={handleViewRecommendations}
-          className="flex items-center justify-center gap-2 bg-indigo-600 text-white font-semibold rounded-lg py-3 px-6 hover:bg-indigo-700 transition-all duration-200"
-        >
-          <Brain className="h-6 w-6" />
-          <span>View Recommendations</span>
-        </button>
+        <div className="flex justify-center space-x-4">
+          <button
+            onClick={handleViewRecommendations}
+            className="px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors"
+          >
+            View Recommendations
+          </button>
   
-        <button
-          onClick={handleGetCertificate}
-          className="flex items-center justify-center gap-2 bg-white text-indigo-600 border-2 border-indigo-600 font-semibold rounded-lg py-3 px-6 hover:bg-indigo-50 transition-all duration-200"
-        >
-          <ChartBar className="h-6 w-6" />
-          <span>Get Certificate</span>
-        </button>
+          <button
+            onClick={handleGetCertificate}
+            className="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+          >
+            Get Certificate
+          </button>
+        </div>
       </div>
     </div>
-  // </div>
-  
   );
 }
 
