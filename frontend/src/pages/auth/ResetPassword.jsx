@@ -16,7 +16,7 @@ const ResetPassword = () => {
     try {
       if (!email.trim()) return toast('Please enter your email');
       setIsloading(true);
-      const res = await axios.post("http://localhost:5000/api/v1/auth/sendOtp", { email: email }, { withCredentials: true });
+      const res = await axios.post("http://localhost:5001/api/v1/auth/sendOtp", { email: email }, { withCredentials: true });
       if (res) {
         toast.success(res.data.message);
         setSentOtp(true);
@@ -35,7 +35,7 @@ const ResetPassword = () => {
     if(!newPassword) return toast.error('Invalid password');
     try {
       setIsloading(true);
-      const res=await axios.post("http://localhost:5000/api/v1/auth/resetPassword",{email,otp,newPassword},{withCredentials:true});
+      const res=await axios.post("http://localhost:5001/api/v1/auth/resetPassword",{email,otp,newPassword},{withCredentials:true});
       if(res){
          toast.success(res.data.message);
          navigate('/login');
@@ -57,7 +57,7 @@ const ResetPassword = () => {
         !sentOtp ? <div className="w-[440px] border border-black p-4 flex flex-col gap-3 rounded-xl bg-white shadow-[8px_8px_10px_rgba(107,114,128,0.5)]">
           <h1 className="text-[#000000] text-2xl font-bold">Forgot Password</h1>
           <input type="text" value={email} onChange={(e) =>setEmail(e.target.value)} placeholder="Email or phone" className="text-[#666666] p-3 border border-black rounded-lg" />
-          <p className="px-6 text-[#000000] text-center">We’ll send a verification code to this email or phone number if it matches an existing <span className="text-black font-bold">AstraLearn</span> account.</p>
+          <p className="px-6 text-[#000000] text-center">We'll send a verification code to this email or phone number if it matches an existing <span className="text-black font-bold">AstraLearn</span> account.</p>
 
           {
             isLoading ? <button className="bg-[#5b58f7] w-[60%] mx-auto py-2 rounded-lg text-white"><LoaderCircle className="animate-spin mx-auto" /></button> :

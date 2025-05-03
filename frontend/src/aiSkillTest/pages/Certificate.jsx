@@ -3,18 +3,32 @@ import { jsPDF } from 'jspdf';
 import { Award, Download } from 'lucide-react';
 import { useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import Profile from './Profile.jsx';
+import { useQuery } from '@tanstack/react-query';
+
 function Certificate() {
   const location = useLocation();
   const certificateRef = useRef(null);
-  const { results } = location.state || {
+  
+  // Destructure both results and preferences from location state
+  const { results, preferences } = location.state || {
     results: {
       percentage: 85,
       feedback: "Excellent understanding of concepts",
-      skillArea: "AI and Machine Learning",
+      skillArea: "General Skills",
+      testType: "Assessment",
+    },
+    preferences: {
+      skillInterest: "General Skills",
       testType: "Assessment"
     }
   };
+
+  // Prioritize using the exact skill that was typed in the form
+  const skillArea = preferences?.skillInterest || results.skillArea || "General Skills";
+  const testType = results.testType || preferences?.testType || "Assessment";
+
+  // Get the authenticated user's data
+  const { data: authUser } = useQuery({ queryKey: ["authUser"] });
 
   const downloadCertificate = async () => {
     try {
@@ -31,7 +45,7 @@ function Certificate() {
       const imgData = canvas.toDataURL('image/png');
 
       pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      pdf.save(`AstraLearn-${results.skillArea}-Certificate.pdf`);
+      pdf.save(`AstraLearn-${skillArea}-Certificate.pdf`);
     } catch (error) {
       console.error('Error generating certificate:', error);
       alert('Failed to download certificate. Please try again.');
@@ -55,9 +69,9 @@ function Certificate() {
           <div className="mb-8">
             <h1 className="text-4xl font-bold text-gray-800 mb-4">Certificate of Achievement</h1>
             <p className="text-xl text-gray-600">This certifies that</p>
-            <p className="text-3xl font-semibold my-6 text-indigo-700">Profile.user.name</p>
+            <p className="text-3xl font-semibold my-6 text-indigo-700">{authUser?.name || 'Student'}</p>
             <p className="text-xl text-gray-600">has successfully completed the</p>
-            <p className="text-2xl font-bold text-gray-800 my-6">{results.skillArea} {results.testType}</p>
+            <p className="text-2xl font-bold text-gray-800 my-6">{skillArea}</p>
             <p className="text-xl text-gray-600">with an outstanding score of</p>
             <p className="text-4xl font-bold text-indigo-600 my-6">{results.percentage}%</p>
             <p className="text-lg text-gray-700 italic mt-4">"{results.feedback}"</p>
@@ -71,7 +85,7 @@ function Certificate() {
               </div>
               <div className="text-center">
                 <img 
-                  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAEZ0lEQVR4nO2ZbUxbZRjH/+e0PS1tT4stLW2BFihQGBuDrUx2oTI3cW5RnJofNPqBxSxq9IM6NZlL1GgWjVk0mZkfTKbGD34wJn4x0TWaYMTNwcYGrAyQAesuK2tLgfZ0lJ6ec54bSFZK3xfa05a4/pP+k+ep5/T3f+7nvu/nvgv8j/8wCIBBAKYBXCOEXHIdd5yXJTI8KpFPz0kSEaV8QnZ2NjIzM6HT6ZCbm4usrCyo1WrwPA9RFDE7O4vp6WkEg0HMzc1hYWEBoihCkiSIoghZlkFISBhFUUCj0YAQAo7jQFEUKIoCwzAwGo3Iz8+HxWJBQUEBLBYLsrOzodFoEA6HEQgE4Pf7MTU1hcnJSYyPj8Pn82F0dBQTExOYn5+HJEmgKAqEEMiyDEmSQNM0WJYFx3FgWRYMw4CmabAsG7svCAJCoRAkSYIoihBFEeFwGKFQCHNzc5ifn0cwGEQwGEQoFEI4HIYsy6AoChRFgaZp0DQNjuOQlpaG9PR0pKWlIT09HRkZGTAajTAYDDAYDNDr9dBqtVCr1eA4DizLgmVZsCwbm5+iKFAUBUJI7F6CvQG4BuBbQsjFRO+JoghJkhAOhxEKhSBJUoRGoxE0Gg0EQYAgCNBoNLGJOY4Dz/NgWTYmRJZlSJIUo8AwDARBiP2u0+mg0+mg1Wqh0+mg1+sTEVwD8DWAbwD8kWgPbwYh5CyA0wBe2+yYzQQh5CyATwF8BODPzR7vZoAQ8gWATwAcAfDXZo+bDELIlwA+BnAYwPXNHj8RCCFfAfgIwEEA45s9D5BkGxFCvgZwHMB7AIY3ey5g/W3ECTyvzAF3IhG/AzgB4F0AA5s9J7DxbcQDeGGd49+RRFwBcBLAOwD6N3teYP3b6Fl3eRkH8DaAQwD6NntugMI6ByQPSYQPwHEAbwHo2ey5AQoU1f8cAFzRhTlGxBiAowAOAujc7LlpANBzWjzd3QnGYAC0WkCrhVqtBsMwoGkaFEWB4ziQOEVRkGUZkUgEkUgEsixDlmUQQiDLMkRRRDgchiRJEEURoVAIoigikXtJCBkHcArAmwA6NnvuGGgAYBgGOp0OWq0WgiCAZVlwHAeGYcAwDGiaXrEwRVGgKAoURYFhmNi9+PsURYGm6RXviaIISZJiYiKRCERRRCQSQSQSQTgcRigUQigUWlXcEkImAHwI4A0A7Zs9NwCApijwPA+9Xg+DwQCj0Qiz2Yy0tDQYDAZotVrwPA+O48DzPHieB8/z4DgOHMeB4zgwDBMTwTAMaJqOzR0VGY1IVGAkEkE4HEYoFMLi4iIWFxexsLCAhYUFLC0tYWlxEUtLS1haWsLS0hKWl5cRiUQgy3JU3DSADwC8DqBts+cGAJTZbJbz8vJIYWEhKSoqIsXFxaSkpISUlpaS0tJSUlZWRsrLy0lFRQWprKwkVVVVpLq6mtTU1JDa2lpSV1dH6uvrSUNDA2lsbCSNjY2kqamJNDc3k5aWFtLa2kra2tqIy+UiLS0txOl0EqfTSZxOJ3E4HKS4uJgUFRWRwsJCkp+fT3Jzc4nZbCYmk4kYjUai1+uJTqcjgiAQnudXXBzHEYZhCE3ThKIoQlEUSXYxAP4G8qDw5TmvmYsAAAAASUVORK5CYII="
+                  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAEZ0lEQVR4nO2ZbUxbZRjH/+e0PS1tT4stLW2BFihQGBuDrUx2oTI3cW5RnJofNPqBxSxq9IM6NZlL1GgWjVk0mZkfTKbGD34wJn4x0TWaYMTNwcYGrAyQAesuK2tLgfZ0lJ6ec54bSFZK3xfa05a4/pP+k+ep5/T3f+7nvu/nvgv8j/8wCIBBAKYBXCOEXHIdd5yXJTI8KpFPz0kSEaV8QnZ2NjIzM6HT6ZCbm4usrCyo1WrwPA9RFDE7O4vp6WkEg0HMzc1hYWEBoihCkiSIoghZlkFISBhFUUCj0YAQAo7jQFEUKIoCwzAwGo3Iz8+HxWJBQUEBLBYLsrOzodFoEA6HEQgE4Pf7MTU1hcnJSYyPj8Pn82F0dBQTExOYn5+HJEmgKAqEEMiyDEmSQNM0WJYFx3FgWRYMw4CmabAsG7svCAJCoRAkSYIoihBFEeFwGKFQCHNzc5ifn0cwGEQwGEQoFEI4HIYsy6AoChRFgaZp0DQNjuOQlpaG9PR0pKWlIT09HRkZGTAYDDAYDNDr9dBqtVCr1eA4DizLgmVZsCwbm5+iKFAUBUJI7F6CvQG4BuBbQsjFRO+JoghJkhAOhxEKhSBJUoRGoxE0Gg0EQYAgCNBoNLGJOY4Dz/NgWTYmRJZlSJIUo8AwDARBiP2u0+mg0+mg1Wqh0+mg1+sTEVwD8DWAbwD8kWgPbwYh5CyA0wBe2+yYzQQh5CyATwF8BODPzR7vZoAQ8gWATwAcAfDXZo+bDELIlwA+BnAYwPXNHj8RCCFfAfgIwEEA45s9D5BkGxFCvgZwHMB7AIY3ey5g/W3ECTyvzAF3IhG/AzgB4F0AA5s9J7DxbcQDeGGd49+RRFwBcBLAOwD6N3teYP3b6Fl3eRkH8DaAQwD6NntugMI6ByQPSYQPwHEAbwHo2ey5AQoU1f8cAFzRhTlGxBiAowAOAujc7LlpANBzWjzd3QnGYAC0WkCrhVqtBsMwoGkaFEWB4ziQOEVRkGUZkUgEkUgEsixDlmUQQiDLMkRRRDgchiRJEEURoVAIoigikXtJCBkHcArAmwA6NnvuGGgAYBgGOp0OWq0WgiCAZVlwHAeGYcAwDGiaXrEwRVGgKAoURYFhmNi9+PsURYGm6RXviaIISZJiYiKRCERRRCQSQSQSQTgcRigUQigUWlXcEkImAHwI4A0A7Zs9NwCApijwPA+9Xg+DwQCj0Qiz2Yy0tDQYDAZotVrwPA+O48DzPHieB8/z4DgOHMeB4zgwDBMTwTAMaJqOzR0VGY1IVGAkEkE4HEYoFMLi4iIWFxexsLCAhYUFLC0tYWlxEUtLS1haWsLS0hKWl5cRiUQgy3JU3DSADwC8DqBts+cGAJTZbJbz8vJIYWEhKSoqIsXFxaSkpISUlpaS0tJSUlZWRsrLy0lFRQWprKwkVVVVpLq6mtTU1JDa2lpSV1dH6uvrSUNDA2lsbCSNjY2kqamJNDc3k5aWFtLa2kra2tqIy+UiLS0txOl0EqfTSZxOJ3E4HKS4uJgUFRWRwsJCkp+fT3Jzc4nZbCYmk4kYjUai1+uJTqcjgiAQnudXXBzHEYZhCE3ThKIoQlEUSXYxAP4G8qDw5TmvmYsAAAAASUVORK5CYII="
                   alt="Signature"
                   className="h-12"
                 />
