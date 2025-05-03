@@ -1,4 +1,4 @@
-import html2canvas from 'html2canvas';
+import html2canvas from 'html2canvas-pro';
 import { jsPDF } from 'jspdf';
 import { Award, Download } from 'lucide-react';
 import { useRef } from 'react';
@@ -33,22 +33,29 @@ function Certificate() {
   const downloadCertificate = async () => {
     try {
       const certificate = certificateRef.current;
+      if (!certificate) {
+        throw new Error("Certificate element not found.");
+      }
+  
       const canvas = await html2canvas(certificate, {
         scale: 2,
-        logging: false,
-        useCORS: true
+        logging: true,
+        useCORS: true,
+        allowTaint: false,
       });
-
-      const imgWidth = 210; // A4 width in mm
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      const pdf = new jsPDF('l', 'mm', 'a4');
+  
+      // Validate canvas
+      if (canvas.width === 0 || canvas.height === 0) {
+        throw new Error("Canvas rendering failed.");
+      }
+  
       const imgData = canvas.toDataURL('image/png');
 
       pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
       pdf.save(`AstraLearn-${skillArea}-Certificate.pdf`);
     } catch (error) {
       console.error('Error generating certificate:', error);
-      alert('Failed to download certificate. Please try again.');
+      alert('Failed to download certificate. Please check the console for details.');
     }
   };
 

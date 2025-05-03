@@ -1,0 +1,13 @@
+.markdown-content {
+    color: #979797; 
+  }
+
+  .markdown-content b {
+    color: rgb(191, 191, 191);
+    font-weight: bolder;
+  }
+
+  .markdown-content li{
+    color: rgb(191, 191, 191);
+    font-weight: bolder;
+  }
