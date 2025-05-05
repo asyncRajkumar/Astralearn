@@ -18,7 +18,10 @@ import notificationRoutes from "./routes/notification.route.js";
 import postRoutes from "./routes/post.route.js";
 import skillRoutes from "./routes/skill.route.js";
 import userRoutes from "./routes/user.route.js";
-
+//AItutor
+import aiTutorRoutes from "./routes/aiTutor.route.js";
+import moduleRoutes from "./routes/module.route.js";
+import lessonRoutes from "./routes/lesson.route.js";
 
 import { connectDB } from "./lib/db.js";
 import { app, server } from "./socket/socket.js";
@@ -59,6 +62,11 @@ app.use("/api/v1/notifications", notificationRoutes);
 app.use("/api/v1/connections", connectionRoutes);
 app.use("/api/v1/chat", chatRoutes);
 app.use("/api/v1/message", messageRoutes);
+
+//AiTutor
+app.use("/api/v1/ai-tutor", aiTutorRoutes);
+app.use("/api/v1/modules", moduleRoutes);
+app.use("/api/v1/lessons", lessonRoutes);
 
 app.use(express.static(path.join(__dirname, "/frontend/dist")));
 
