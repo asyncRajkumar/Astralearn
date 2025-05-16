@@ -2,12 +2,17 @@ import { sendCommentNotificationEmail } from "../emails/emailHandlers.js";
 import cloudinary from "../lib/cloudinary.js";
 import Notification from "../models/notification.model.js";
 import Post from "../models/post.model.js";
+import Comment from "../models/comment.model.js";
 
 export const getFeedPosts = async (req, res) => {
 	try {
 		const posts = await Post.find({ author: { $in: [...req.user.connections, req.user._id] } })
-			.populate("author", "name username profilePicture headline").sort({ createdAt: -1 });
-			// .populate("comments.user", "name profilePicture")
+			.populate("author", "name username profilePicture headline")
+			.populate({
+				path: "comments",
+				populate: { path: "userId", select: "name profilePicture" }
+			})
+			.sort({ createdAt: -1 });
 
 		res.status(200).json(posts);
 	} catch (error) {
@@ -109,15 +114,25 @@ export const createComment = async (req, res) => {
 		const postId = req.params.id;
 		const { content } = req.body;
 
-		const post = await Post.findByIdAndUpdate(
+		// 1. Create the comment document
+		const newComment = await Comment.create({
 			postId,
-			{
-				$push: { comments: { user: req.user._id, content } },
-			},
+			userId: req.user._id,
+			text: content,
+		});
+
+		// 2. Push the comment's _id to the post's comments array
+		await Post.findByIdAndUpdate(
+			postId,
+			{ $push: { comments: newComment._id } },
 			{ new: true }
-		).populate("author", "name email username headline profilePicture");
+		);
+
+		// Optionally, populate the comment's user for the response
+		await newComment.populate("userId", "name profilePicture");
 
 		// create a notification if the comment owner is not the post owner
+		const post = await Post.findById(postId).populate("author", "name email username headline profilePicture");
 		if (post.author._id.toString() !== req.user._id.toString()) {
 			const newNotification = new Notification({
 				recipient: post.author,
@@ -142,7 +157,7 @@ export const createComment = async (req, res) => {
 			}
 		}
 
-		res.status(200).json(post);
+		res.status(201).json(newComment);
 	} catch (error) {
 		console.error("Error in createComment controller:", error);
 		res.status(500).json({ message: "Server error" });
