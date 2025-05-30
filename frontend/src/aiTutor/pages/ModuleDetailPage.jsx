@@ -1,81 +1,157 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-
-// Sample lesson data for module 1
-const MODULE_LESSONS = {
-  1: [
-    {
-      id: 1,
-      title: "Introduction to Python and Environment Setup",
-      sections: [
-        {
-          id: 1,
-          title: "Introduction",
-          content: `In this lesson we will embark on an exciting journey into the world of Python programming. Python is a versatile and powerful programming language that has gained immense popularity due to its simplicity and readability. It is widely used in various fields including web development, data analysis, artificial intelligence and scientific computing. By the end of this lesson you will have a solid understanding of what Python is, why it is favored by many developers and how to set up your environment to start coding.`,
-        },
-        {
-          id: 2,
-          title: "Installing Python",
-          content: "Step-by-step instructions for installing Python on different operating systems...",
-        },
-        {
-          id: 3,
-          title: "Setting Up a Development Environment",
-          content: "Instructions for setting up code editors and IDEs for Python development...",
-        },
-        {
-          id: 4,
-          title: "Conclusion",
-          content: "Summary of what was covered in this lesson...",
-        },
-      ],
-    },
-    {
-      id: 2,
-      title: "Understanding Python Syntax and Code Structure",
-    },
-    {
-      id: 3,
-      title: "Exploring Variables, Data Types, and Operators",
-    },
-    {
-      id: 4,
-      title: "Writing and Running Your First Python Script",
-    },
-    {
-      id: 5,
-      title: "Basic Programming Concepts and Best Practices",
-    },
-  ],
-};
+import { axiosInstance } from "../../lib/axios";
+import toast from "react-hot-toast";
+import ReactMarkdown from "react-markdown";
 
 const TABS = ["Content", "Simplify", "Quiz", "Example"];
 
 const ModuleDetailPage = () => {
   const { courseId, moduleId, lessonId = 1 } = useParams();
+
+  // ALL HOOKS AT THE TOP
   const [activeTab, setActiveTab] = useState("Content");
-  const [activeSection, setActiveSection] = useState(1);
-  
-  // Get the module data (in a real app, this would be fetched from an API)
-  const moduleLessons = MODULE_LESSONS[moduleId] || [];
-  const currentLesson = moduleLessons.find(lesson => lesson.id === parseInt(lessonId)) || moduleLessons[0];
-  
-  // Get module title based on moduleId
-  const moduleTitle = {
-    1: "Python Fundamentals",
-    2: "Control Structures and Data Handling",
-    3: "Functions and Modular Programming",
-    4: "Object-Oriented Programming",
-    5: "Leveraging Libraries and Real-World Applications",
-  }[moduleId];
+  const [completedLessons, setCompletedLessons] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [course, setCourse] = useState(null);
+  const [dynamicContent, setDynamicContent] = useState("");
+  const [contentLoading, setContentLoading] = useState(false);
+  const [moduleConclusion, setModuleConclusion] = useState("");
+  const [conclusionLoading, setConclusionLoading] = useState(false);
+  const [quizQuestions, setQuizQuestions] = useState([]);
+  const [quizLoading, setQuizLoading] = useState(false);
+  const [quizError, setQuizError] = useState("");
+  const [showAnswer, setShowAnswer] = useState({});
+
+  // Fetch course
+  useEffect(() => {
+    setLoading(true);
+    setError("");
+    axiosInstance.get(`/course/${courseId}`)
+      .then(res => setCourse(res.data.course || res.data))
+      .catch(() => setError("Failed to load course"))
+      .finally(() => setLoading(false));
+  }, [courseId]);
+
+  // Fetch completed lessons
+  useEffect(() => {
+    axiosInstance.get(`/progress/${courseId}`)
+      .then(res => setCompletedLessons(res.data.completedLessons || []))
+      .catch(() => setCompletedLessons([]));
+  }, [courseId]);
+
+  // Lookups (SAFE after hooks)
+  console.log("course_content:", course && course.course_content, "moduleId:", moduleId);
+  const module = course && (course.course_content || [])[parseInt(moduleId, 10) - 1];
+  console.log("Selected module:", module);
+  const lessonIdx = parseInt(lessonId, 10) - 1;
+  const lesson = (module && module.lessons && module.lessons[lessonIdx]) || null;
+
+  // Fetch AI content if lesson content is missing
+  useEffect(() => {
+    if (lesson && !lesson.content) {
+      setContentLoading(true);
+      axiosInstance.post("/ai-tutor/generate-lesson", {
+        lessonTitle: lesson.title,
+        moduleTitle: module.section_title,
+        courseTitle: course.title,
+      })
+        .then(res => setDynamicContent(res.data.content))
+        .catch(() => setDynamicContent(""))
+        .finally(() => setContentLoading(false));
+    } else if (lesson && lesson.content) {
+      setDynamicContent(lesson.content);
+    }
+    // eslint-disable-next-line
+  }, [lesson && lesson.title, module && module.section_title, course && course.title]);
+
+  // Fetch module conclusion for Simplify tab
+  useEffect(() => {
+    if (module && course) {
+      setConclusionLoading(true);
+      const payload = {
+        moduleTitle: module.section_title,
+        lessons: module.lessons.map(l => l.title),
+        courseTitle: course.title,
+      };
+      console.log("Sending to /ai-tutor/generate-conclusion:", payload);
+      axiosInstance.post("/ai-tutor/generate-conclusion", payload)
+        .then(res => {
+          console.log("Conclusion response:", res.data);
+          setModuleConclusion(res.data.conclusion);
+        })
+        .catch(() => setModuleConclusion("Could not generate a conclusion for this module."))
+        .finally(() => setConclusionLoading(false));
+    }
+  }, [module, course]);
+
+  // Fetch quiz questions
+  useEffect(() => {
+    if (activeTab === "Quiz" && module && course) {
+      setQuizLoading(true);
+      setQuizError("");
+      axiosInstance.post("/ai-tutor/generate-quiz", {
+        moduleTitle: module.section_title,
+        lessons: module.lessons.map(l => l.title),
+        courseTitle: course.title,
+      })
+        .then(res => setQuizQuestions(res.data.quiz || []))
+        .catch(() => setQuizError("Could not generate quiz questions."))
+        .finally(() => setQuizLoading(false));
+    }
+  }, [activeTab, module, course]);
+
+  // CONDITIONAL RETURNS (AFTER HOOKS)
+  if (loading) return <div className="p-8 text-center text-gray-500">Loading module...</div>;
+  if (error || !course) return <div className="p-8 text-center text-red-500">{error || "Module not found."}</div>;
+  if (!module) return <div className="p-8 text-center text-gray-500">No module found for this course.</div>;
+  if (!lesson) return <div className="p-8 text-center text-gray-500">No lesson found for this module.</div>;
+
+  // Helper to check if current lesson is completed
+  const isLessonCompleted = () => {
+    return completedLessons.some(
+      (item) =>
+        item.courseId === courseId &&
+        item.moduleId === moduleId &&
+        item.lessonId === lessonId
+    );
+  };
+
+  // Handler for marking lesson as complete
+  const handleMarkComplete = async () => {
+    setLoading(true);
+    try {
+      await axiosInstance.post("/progress/complete-lesson", {
+        courseId,
+        moduleId,
+        lessonId,
+      });
+      setCompletedLessons((prev) => [
+        ...prev,
+        { courseId, moduleId, lessonId, completedAt: new Date().toISOString() },
+      ]);
+      toast.success("Lesson marked as complete!");
+    } catch (err) {
+      toast.error("Failed to mark lesson as complete.");
+    }
+    setLoading(false);
+  };
+
+  const handleShowAnswer = (index) => {
+    setShowAnswer(prevState => ({
+      ...prevState,
+      [index]: !prevState[index]
+    }));
+  };
 
   return (
     <div className="w-full bg-white">
       <div className="border-b border-gray-200 p-4">
-        <div className="text-sm text-gray-500 mb-1">Module {moduleId}: {moduleTitle}</div>
-        <h1 className="text-xl font-bold">{currentLesson.id}.{currentLesson.id} {currentLesson.title}</h1>
+        <h1 className="text-xl font-bold">
+          {lesson.title}
+        </h1>
       </div>
-      
       <div className="border-b border-gray-200">
         <div className="flex">
           {TABS.map(tab => (
@@ -93,120 +169,125 @@ const ModuleDetailPage = () => {
           ))}
         </div>
       </div>
-      
       <div className="flex">
         {/* Lesson content */}
         <div className="flex-1 p-6">
-          {activeTab === "Content" && currentLesson.sections && (
+          {activeTab === "Content" && (
             <div>
-              {currentLesson.sections.map((section) => (
-                <div key={section.id} className="mb-8">
-                  <div 
-                    className="flex items-center justify-between cursor-pointer" 
-                    onClick={() => setActiveSection(activeSection === section.id ? null : section.id)}
-                  >
-                    <h3 className="text-lg font-bold mb-2">{currentLesson.id}.{currentLesson.id}.{section.id} {section.title}</h3>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className={`h-5 w-5 transition-transform ${activeSection === section.id ? "transform rotate-180" : ""}`}
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </div>
-                  
-                  {activeSection === section.id && (
-                    <div className="mt-2 text-gray-700">{section.content}</div>
+              {/* Only Lesson content (existing) */}
+              <div className="mb-8">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-bold mb-2">
+                    {lesson.title}
+                  </h3>
+                </div>
+                <div className="mt-2 text-gray-700 prose max-w-none">
+                  {contentLoading ? (
+                    <span>Generating content...</span>
+                  ) : dynamicContent ? (
+                    <ReactMarkdown>{dynamicContent}</ReactMarkdown>
+                  ) : (
+                    "No content available for this lesson."
                   )}
                 </div>
-              ))}
+              </div>
             </div>
           )}
-          
           {activeTab === "Simplify" && (
             <div className="text-gray-700">
-              <p>This is a simplified explanation of the lesson content...</p>
+              {conclusionLoading ? (
+                <span>Generating conclusion...</span>
+              ) : (
+                <div>
+                  <h4 className="font-semibold mb-2">Module Conclusion</h4>
+                  <p>{moduleConclusion}</p>
+                </div>
+              )}
             </div>
           )}
-          
           {activeTab === "Quiz" && (
             <div className="text-gray-700">
-              <p>Quiz questions will appear here...</p>
+              {quizLoading ? (
+                <span>Generating quiz...</span>
+              ) : quizError ? (
+                <span>{quizError}</span>
+              ) : quizQuestions.length > 0 ? (
+                <div>
+                  {quizQuestions.map((q, idx) => (
+                    <div key={idx} className="mb-6">
+                      <div className="font-semibold mb-2">{idx + 1}. {q.question}</div>
+                      <ul>
+                        {q.options.map((opt, i) => (
+                          <li key={i}>
+                            {String.fromCharCode(65 + i)}. {opt}
+                          </li>
+                        ))}
+                      </ul>
+                      {/* Optionally show the answer */}
+                      <button
+                        onClick={() => handleShowAnswer(idx)}
+                        className="mt-2 text-blue-600 hover:underline text-sm focus:outline-none"
+                      >
+                        {showAnswer[idx] ? "Hide Answer" : "Show Answer"}
+                      </button>
+                      {showAnswer[idx] && (
+                        <div className="text-green-600 mt-1">Answer: {q.answer}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <span>No quiz questions available.</span>
+              )}
             </div>
           )}
-          
           {activeTab === "Example" && (
             <div className="text-gray-700">
               <p>Example code and demonstrations will appear here...</p>
             </div>
           )}
-          
-          <div className="flex justify-between mt-8">
-            <Link 
-              to={parseInt(lessonId) > 1 ? `/aitutor/course/${courseId}/module/${moduleId}/lesson/${parseInt(lessonId) - 1}` : '#'}
-              className={`px-4 py-2 rounded-md ${parseInt(lessonId) > 1 ? 'bg-gray-200 hover:bg-gray-300' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
-            >
-              Previous Lesson
-            </Link>
-            
-            <button 
-              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-            >
-              Mark as Complete
-            </button>
-            
-            <Link 
-              to={parseInt(lessonId) < moduleLessons.length ? `/aitutor/course/${courseId}/module/${moduleId}/lesson/${parseInt(lessonId) + 1}` : '#'}
-              className={`px-4 py-2 rounded-md ${parseInt(lessonId) < moduleLessons.length ? 'bg-gray-200 hover:bg-gray-300' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
-            >
-              Next Lesson
-            </Link>
-          </div>
         </div>
-        
-        {/* Module sidebar */}
-        <div className="w-80 border-l border-gray-200 p-4 bg-gray-50">
-          <div className="mb-4">
-            <div className="flex items-center">
-              <div className="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mr-2">
-                {moduleId}
-              </div>
-              <h2 className="text-lg font-medium">Programming with Python</h2>
-            </div>
-            <div className="ml-10 text-sm text-gray-600">{moduleTitle}</div>
-          </div>
-          
-          <div className="space-y-1">
-            {moduleLessons.map((lesson) => (
-              <Link
-                key={lesson.id}
-                to={`/aitutor/course/${courseId}/module/${moduleId}/lesson/${lesson.id}`}
-                className={`block p-2 rounded ${parseInt(lessonId) === lesson.id ? 'bg-blue-50 border-l-4 border-blue-600' : 'hover:bg-gray-100'}`}
-              >
-                <div className="flex items-start">
-                  <div className="flex-shrink-0 w-6">
-                    {parseInt(lessonId) > lesson.id ? (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-500" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                      </svg>
-                    ) : (
-                      <span className="text-sm">{lesson.id}</span>
-                    )}
-                  </div>
-                  <div className="ml-2 text-sm">{lesson.title}</div>
-                </div>
-              </Link>
-            ))}
-          </div>
+        {/* Sidebar: Mark as Complete */}
+        <div className="w-64 p-6 border-l border-gray-100">
+          <button
+            className={`px-4 py-2 rounded-md flex items-center gap-2 ${
+              isLessonCompleted()
+                ? "bg-green-500 text-white"
+                : "bg-blue-600 text-white hover:bg-blue-700"
+            } ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
+            onClick={handleMarkComplete}
+            disabled={isLessonCompleted() || loading}
+          >
+            {isLessonCompleted() ? (
+              <>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+                Completed
+              </>
+            ) : (
+              "Mark as Complete"
+            )}
+          </button>
         </div>
+      </div>
+      {/* Navigation between lessons */}
+      <div className="flex justify-between mt-8">
+        <Link
+          to={lessonIdx > 0 ? `/aitutor/course/${courseId}/module/${moduleId}/lesson/${lessonIdx}` : '#'}
+          className={`px-4 py-2 rounded-md ${lessonIdx > 0 ? 'bg-gray-200 hover:bg-gray-300' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
+        >
+          Previous Lesson
+        </Link>
+        <Link
+          to={lessonIdx < (module.lessons.length - 1) ? `/aitutor/course/${courseId}/module/${moduleId}/lesson/${lessonIdx + 2}` : '#'}
+          className={`px-4 py-2 rounded-md ${lessonIdx < (module.lessons.length - 1) ? 'bg-gray-200 hover:bg-gray-300' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
+        >
+          Next Lesson
+        </Link>
       </div>
     </div>
   );
 };
 
-export default ModuleDetailPage; 
+export default ModuleDetailPage;

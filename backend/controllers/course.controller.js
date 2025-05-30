@@ -99,3 +99,29 @@ export const deleteCourse = async (req, res) => {
         res.status(500).json({ status: 'error', message: 'Failed to delete course' });
     }
 };
+
+// Get all courses (for library)
+export const getAllCourses = async (req, res) => {
+    try {
+        const courses = await Course.find().sort({ updatedAt: -1 }).lean();
+        res.status(200).json({ status: 'success', courses });
+    } catch (error) {
+        console.error('Get All Courses Error:', error);
+        res.status(500).json({ status: 'error', message: 'Failed to fetch all courses' });
+    }
+};
+
+// Get a single course by ID
+export const getCourseById = async (req, res) => {
+    try {
+        const courseId = req.params.id;
+        const course = await Course.findById(courseId).lean();
+        if (!course) {
+            return res.status(404).json({ status: 'error', message: 'Course not found' });
+        }
+        res.status(200).json({ status: 'success', course });
+    } catch (error) {
+        console.error('Get Course By ID Error:', error);
+        res.status(500).json({ status: 'error', message: 'Failed to fetch course' });
+    }
+};

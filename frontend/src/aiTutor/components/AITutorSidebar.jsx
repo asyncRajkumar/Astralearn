@@ -25,6 +25,14 @@ const AITutorSidebar = () => {
                 Current Course
               </Link>
             </li>
+            <li>
+              <Link
+                to="/aitutor/course-library"
+                className={`block p-2 rounded-md hover:bg-blue-50 ${isActive("/course-library")}`}
+              >
+                Courses
+              </Link>
+            </li>
             
             {/* Show Create Course link for educators and both roles */}
             {(userRole === "educator" || userRole === "both") && (
