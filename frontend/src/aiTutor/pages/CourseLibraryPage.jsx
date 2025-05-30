@@ -1,18 +1,27 @@
 import { Link } from "react-router-dom";
-
-// Sample course data
-const COURSES = [
-  {
-    id: 1,
-    title: "Programming with Python",
-    category: "Generic",
-    description: "Learn Python programming from scratch",
-    searchTerms: "Python learning",
-    createdOn: "Apr 04, 2023",
-  }
-];
+import { useEffect, useState } from "react";
+import { axiosInstance } from "../../lib/axios";
 
 const CourseLibraryPage = () => {
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const res = await axiosInstance.get("/course/all");
+        setCourses(res.data.courses || res.data || []);
+      } catch (err) {
+        setError("Failed to load courses");
+      }
+      setLoading(false);
+    };
+    fetchCourses();
+  }, []);
+
   return (
     <div className="w-full max-w-4xl mx-auto p-6">
       <div className="flex items-center mb-6">
@@ -23,50 +32,55 @@ const CourseLibraryPage = () => {
         </div>
         <h1 className="text-2xl font-bold">Course Library</h1>
       </div>
-      
       <div className="mb-6">
         <h2 className="text-xl font-medium mb-4">All Courses</h2>
-        
-        {COURSES.map((course) => (
-          <div 
-            key={course.id} 
-            className="bg-gray-50 rounded-lg p-4 mb-4 flex items-center shadow-sm"
-          >
-            <div className="text-blue-600 mr-4">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-              </svg>
-            </div>
-            <div className="flex-grow">
-              <div className="flex justify-between">
-                <div>
-                  <h3 className="text-lg font-medium">{course.title}</h3>
-                  <div className="text-sm text-gray-500">
-                    <span>Search Term: {course.searchTerms}</span>
-                    <span className="mx-2">•</span>
-                    <span>Created On: {course.createdOn}</span>
+        {loading ? (
+          <div className="text-center text-gray-500">Loading courses...</div>
+        ) : error ? (
+          <div className="text-center text-red-500">{error}</div>
+        ) : courses.length === 0 ? (
+          <div className="text-center text-gray-500">No courses found.</div>
+        ) : (
+          courses.map((course) => (
+            <div 
+              key={course._id || course.id} 
+              className="bg-gray-50 rounded-lg p-4 mb-4 flex items-center shadow-sm"
+            >
+              <div className="text-blue-600 mr-4">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </div>
+              <div className="flex-grow">
+                <div className="flex justify-between">
+                  <div>
+                    <h3 className="text-lg font-medium">{course.title}</h3>
+                    <div className="text-sm text-gray-500">
+                      <span>{course.description}</span>
+                      {course.createdAt && (
+                        <>
+                          <span className="mx-2">•</span>
+                          <span>Created On: {new Date(course.createdAt).toLocaleDateString()}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="px-2 py-1 bg-gray-200 text-xs rounded-full">{course.category || "General"}</span>
                   </div>
                 </div>
-                <div>
-                  <span className="px-2 py-1 bg-gray-200 text-xs rounded-full">{course.category}</span>
-                </div>
+              </div>
+              <div className="ml-4">
+                <Link 
+                  to={`/aitutor/course/${course._id || course.id}`} 
+                  className="bg-blue-600 text-white px-6 py-2 rounded-md font-semibold shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 whitespace-nowrap"
+                >
+                  Go to Course
+                </Link>
               </div>
             </div>
-            <div className="ml-4">
-              <Link 
-                to={`/aitutor/course/${course.id}`} 
-                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-              >
-                Go to Course
-              </Link>
-              <button className="ml-2 text-red-500">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );

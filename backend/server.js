@@ -25,9 +25,11 @@ import lessonRoutes from "./routes/lesson.route.js";
 
 import { connectDB } from "./lib/db.js";
 import { app, server } from "./socket/socket.js";
+import progressRoutes from "./routes/progress.route.js";
+
 dotenv.config();
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 const __dirname = path.resolve();
 
 
@@ -63,10 +65,11 @@ app.use("/api/v1/connections", connectionRoutes);
 app.use("/api/v1/chat", chatRoutes);
 app.use("/api/v1/message", messageRoutes);
 
-//AiTutor
+
 app.use("/api/v1/ai-tutor", aiTutorRoutes);
 app.use("/api/v1/modules", moduleRoutes);
 app.use("/api/v1/lessons", lessonRoutes);
+app.use("/api/v1/progress", progressRoutes);
 
 app.use(express.static(path.join(__dirname, "/frontend/dist")));
 

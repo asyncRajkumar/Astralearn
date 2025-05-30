@@ -1,6 +1,9 @@
-const router = require("express").Router();
-const { generateAiCourse } = require("../controllers/aiTutor.controller");
+import express from "express";
+import { generateAiCourse } from "../controllers/aiTutor.controller.js"; 
+
+const router = express.Router();
 
 router.post("/generate", generateAiCourse);
 
-module.exports = router;
+export default router;
+

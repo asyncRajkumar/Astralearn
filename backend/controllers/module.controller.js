@@ -1,7 +1,7 @@
-const Module = require("../models/module.model").default;
-const Course = require("../models/course.model");
+import Module from "../models/module.model.js";
+import Course from "../models/course.Model.js";
 
-exports.createModule = async (req, res) => {
+export const createModule = async (req, res) => {
   try {
     const { courseId, title } = req.body;
     const module = await Module.create({ course: courseId, title });
