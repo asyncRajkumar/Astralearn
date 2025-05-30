@@ -1,5 +1,5 @@
 import Module from "../models/module.model.js";
-import Course from "../models/course.model.js";
+import Course from "../models/course.Model.js";
 
 export const createModule = async (req, res) => {
   try {

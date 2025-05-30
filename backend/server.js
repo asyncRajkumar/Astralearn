@@ -18,14 +18,13 @@ import notificationRoutes from "./routes/notification.route.js";
 import postRoutes from "./routes/post.route.js";
 import skillRoutes from "./routes/skill.route.js";
 import userRoutes from "./routes/user.route.js";
-
-
-import { connectDB } from "./lib/db.js";
-import { app, server } from "./socket/socket.js";
-
+//AItutor
 import aiTutorRoutes from "./routes/aiTutor.route.js";
 import moduleRoutes from "./routes/module.route.js";
 import lessonRoutes from "./routes/lesson.route.js";
+
+import { connectDB } from "./lib/db.js";
+import { app, server } from "./socket/socket.js";
 import progressRoutes from "./routes/progress.route.js";
 
 dotenv.config();
