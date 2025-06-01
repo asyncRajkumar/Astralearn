@@ -93,3 +93,17 @@ export async function generateModuleContent(req, res) {
     res.status(500).json({ message: "Failed to generate module content", error: error?.message || error });
   }
 }
+
+export async function generateLessonExample(req, res) {
+  try {
+    const { lessonTitle, moduleTitle, courseTitle } = req.body;
+    const prompt = `Provide a practical example or code demonstration for the lesson \"${lessonTitle}\" in the module \"${moduleTitle}\" of the course \"${courseTitle}\".`;
+    const model = new GoogleGenerativeAI(process.env.GEMINI_KEY).getGenerativeModel({ model: "gemini-1.5-flash" });
+    const result = await model.generateContent(prompt);
+    let text = await result.response.text();
+    text = text.replace(/```(?:[a-zA-Z]+)?|```/g, '').trim();
+    res.status(200).json({ example: text });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to generate example", error: error?.message || error });
+  }
+}

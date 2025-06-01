@@ -23,6 +23,9 @@ const ModuleDetailPage = () => {
   const [quizLoading, setQuizLoading] = useState(false);
   const [quizError, setQuizError] = useState("");
   const [showAnswer, setShowAnswer] = useState({});
+  const [exampleContent, setExampleContent] = useState("");
+  const [exampleLoading, setExampleLoading] = useState(false);
+  const [exampleError, setExampleError] = useState("");
 
   // Fetch course
   useEffect(() => {
@@ -101,6 +104,22 @@ const ModuleDetailPage = () => {
         .finally(() => setQuizLoading(false));
     }
   }, [activeTab, module, course]);
+
+  // Fetch example when Example tab is selected
+  useEffect(() => {
+    if (activeTab === "Example" && lesson && module && course) {
+      setExampleLoading(true);
+      setExampleError("");
+      axiosInstance.post("/ai-tutor/generate-example", {
+        lessonTitle: lesson.title,
+        moduleTitle: module.section_title,
+        courseTitle: course.title,
+      })
+        .then(res => setExampleContent(res.data.example))
+        .catch(() => setExampleError("Failed to generate example."))
+        .finally(() => setExampleLoading(false));
+    }
+  }, [activeTab, lesson, module, course]);
 
   // CONDITIONAL RETURNS (AFTER HOOKS)
   if (loading) return <div className="p-8 text-center text-gray-500">Loading module...</div>;
@@ -243,7 +262,15 @@ const ModuleDetailPage = () => {
           )}
           {activeTab === "Example" && (
             <div className="text-gray-700">
-              <p>Example code and demonstrations will appear here...</p>
+              {exampleLoading ? (
+                <span>Generating example...</span>
+              ) : exampleError ? (
+                <span className="text-red-500">{exampleError}</span>
+              ) : exampleContent ? (
+                <ReactMarkdown>{exampleContent}</ReactMarkdown>
+              ) : (
+                <span>No example available for this lesson.</span>
+              )}
             </div>
           )}
         </div>
