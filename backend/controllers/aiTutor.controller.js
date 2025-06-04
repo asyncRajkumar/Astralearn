@@ -60,7 +60,7 @@ export async function generateModuleConclusion(req, res) {
 export async function generateModuleQuiz(req, res) {
   try {
     const { moduleTitle, lessons, courseTitle } = req.body;
-    const prompt = `Create a quiz of 3 multiple-choice questions (with 4 options each and the correct answer marked) based on the module \"${moduleTitle}\" in the course \"${courseTitle}\". The module contains these lessons: ${lessons.join(", ")}. Respond in JSON format: [{"question": "...", "options": ["A", "B", "C", "D"], "answer": "A"}]`;
+    const prompt = `Create a quiz of 3 multiple-choice questions (with 4 options each and the correct answer marked) based on the module "${moduleTitle}" in the course "${courseTitle}". The module contains these lessons: ${lessons.join(", ")}. Respond in JSON format: [{"question": "...", "options": ["option1", "option2", "option3", "option4"], "answer": "A"}]. Do NOT prefix the options with A., B., C., or D. The options array should only contain the option text.`;
     const model = new GoogleGenerativeAI(process.env.GEMINI_KEY).getGenerativeModel({ model: "gemini-1.5-flash" });
     const result = await model.generateContent(prompt);
     let text = await result.response.text();
@@ -97,7 +97,7 @@ export async function generateModuleContent(req, res) {
 export async function generateLessonExample(req, res) {
   try {
     const { lessonTitle, moduleTitle, courseTitle } = req.body;
-    const prompt = `Provide a practical example or code demonstration for the lesson \"${lessonTitle}\" in the module \"${moduleTitle}\" of the course \"${courseTitle}\".`;
+    const prompt = `Provide a practical example for the lesson "${lessonTitle}" in the module "${moduleTitle}" of the course "${courseTitle}".\nFormat your response in the following structure (use markdown for code):\n\n**Problem Statement:**  \n[Describe the problem or scenario]\n\n**Input:**  \n[Describe the input, if any]\n\n**Output:**  \n[Describe the expected output, if any]\n\n**Explanation:**  \n[Explain the solution or concept]\n\n**Code Example:**  \n\u0060\u0060\u0060python\n# code here\n\u0060\u0060\u0060`;
     const model = new GoogleGenerativeAI(process.env.GEMINI_KEY).getGenerativeModel({ model: "gemini-1.5-flash" });
     const result = await model.generateContent(prompt);
     let text = await result.response.text();
