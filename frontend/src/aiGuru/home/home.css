@@ -21,7 +21,7 @@
 
 .main-container {
 	max-width: 900px;
-	margin: auto ;
+	margin: auto;
 }
 
 .main .greet {
@@ -85,12 +85,13 @@
 
 .search-box {
 	display: flex;
+	padding: 20px;
 	align-items: center;
 	justify-content: space-between;
 	gap: 20px;
 	background-color: #f0f4f9;
-	padding: 10px 20px;
-	border-radius: 50px;
+	padding: 15px 20px;
+	border-radius: 20px;
 }
 
 .search-box img {
@@ -186,116 +187,194 @@
 		flex: none;
 		width: 200px;
 	}
+
 	.main-bottom img {
 		width: 20px;
 	}
+
 	.search-box {
 		padding: 5px 5px;
 	}
+
 	.search-box div {
 		gap: 5px;
 	}
 }
-@media only screen 
-    and (device-width: 375px) 
-    and (device-height: 812px) 
-    and (-webkit-device-pixel-ratio: 3) { 
-   .main-bottom {
-       position: relative;
-       bottom: 10px;
-   }
+
+@media only screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) {
+	.main-bottom {
+		position: relative;
+		bottom: 10px;
+	}
+}
+
+/* Search box container */
+.search-box {
+	position: relative;
+	display: flex;
+border-top-left-radius:0 ;
+	border-top-right-radius:0 ;
+border-bottom-right-radius:0 ;
+}
+
+/* Inline image preview */
+.inline-image-preview {
+
+	position: relative;
+	padding-left:20px;
+	display: flex;
+	align-items: center;
+	  background: var(--search-bg);
+    border-radius: 20px;
+	border-bottom-left-radius:0 ;
+	border-bottom-right-radius:0 ;
+    padding: 10px 15px;
+}
+
+.preview-thumbnail {
+	width: 40px;
+	height: 40px;
+	border-radius: 8px;
+	object-fit: cover;
+	border: 1px solid var(--preview-border);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.remove-image-btn {
+	position: absolute;
+    top: 2px;
+    left: 43px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: #ff4d4f;
+	color: white;
+	border: none;
+	font-size: 12px;
+	font-weight: bold;
+	cursor: pointer;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+	transition: all 0.2s ease;
+	z-index: 10;
+}
+
+.remove-image-btn:hover {
+	transform: scale(1.1);
+	background: #ff7875;
+}
+
+/* Adjust input to make space for image preview */
+.search-box input {
+	flex: 1;
+	background: transparent;
+	border: none;
+	outline: none;
+	padding: 10px 0;
+	font-size: 16px;
+	color: var(--input-color);
+}
+
+
+/* Theme variables */
+.light {
+	--search-bg: #f1f1f1;
+	--preview-border: #ddd;
+	--input-color: #333;
+}
+
+.dark {
+	--search-bg: #3a3a3a;
+	--preview-border: #555;
+	--input-color: #eee;
 }
 
 
 /* Define light and dark themes */
 :root {
-    --background-light: #ffffff;
-    --text-light: #000000;
-    --background-dark: #121212;
-    --text-dark: #ffffff;
-    --input-bg-light: #f0f0f0;
-    --input-bg-dark: #333;
+	--background-light: #ffffff;
+	--text-light: #000000;
+	--background-dark: #121212;
+	--text-dark: #ffffff;
+	--input-bg-light: #f0f0f0;
+	--input-bg-dark: #333;
 }
 
 /* Apply the theme */
 [data-theme="light"] {
-    background-color: var(--background-light);
-    color: var(--text-light);
+	background-color: var(--background-light);
+	color: var(--text-light);
 }
 
 [data-theme="dark"] {
-    background-color: var(--background-dark);
-    color: var(--text-dark);
+	background-color: var(--background-dark);
+	color: var(--text-dark);
 }
 
 /* Ensure all main elements follow the theme */
 .main {
-    min-height: 100vh;
-    transition: background-color 0.3s, color 0.3s;
+	min-height: 100vh;
+	transition: background-color 0.3s, color 0.3s;
 }
 
 .main.light {
-    background-color: var(--background-light);
-    color: var(--text-light);
+	background-color: var(--background-light);
+	color: var(--text-light);
 }
 
 .main.dark {
-    background-color: var(--background-dark);
-    color: var(--text-dark);
+	background-color: var(--background-dark);
+	color: var(--text-dark);
 }
 
 /* Style input box */
 .search-box input {
-    background-color: var(--input-bg-light);
-    color: var(--text-light);
-    border: 1px solid #ccc;
-    padding: 8px;
-    border-radius: 5px;
-    transition: background-color 0.3s, color 0.3s;
+	background-color: var(--input-bg-light);
+	color: var(--text-light);
+	border: 1px solid #ccc;
+	padding: 8px;
+	border-radius: 5px;
+	transition: background-color 0.3s, color 0.3s;
 }
 
 [data-theme="dark"] .search-box input {
-    background-color: var(--input-bg-dark);
-    color: var(--text-dark);
-    border: 1px solid #555;
+	background-color: var(--input-bg-dark);
+	color: var(--text-dark);
+	border: 1px solid #555;
 }
 
 /* Style theme toggle button */
 .theme-toggle {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    border: none;
-    background-color: black;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 18px;
-    transition: background-color 0.3s, color 0.3s;
+	width: 35px;
+	height: 35px;
+	border-radius: 50%;
+	border: none;
+	background-color: black;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	font-size: 18px;
+	transition: background-color 0.3s, color 0.3s;
 }
 
 [data-theme="dark"] .theme-toggle {
-    background-color: var(--input-bg-dark);
-    color: var(--text-dark);
+	background-color: var(--input-bg-dark);
+	color: var(--text-dark);
 }
 
 /* Responsive Design */
 @media (max-width: 600px) {
-    .search-box {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-        justify-content: space-between;
-    }
+	.search-box {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 10px;
+		justify-content: space-between;
+	}
 
-    .theme-toggle {
-        width: 30px;
-        height: 30px;
-        font-size: 16px;
-    }
+	.theme-toggle {
+		width: 30px;
+		height: 30px;
+		font-size: 16px;
+	}
 }
-
-
-

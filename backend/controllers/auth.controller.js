@@ -195,6 +195,8 @@ export const signup = async (req, res) => {
 		await user.save();
 
 		const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "3d" });
+console.log(token)
+console.log("JWT_SECRET at signup:", process.env.JWT_SECRET);
 
 		res.cookie("jwt-linkedin", token, {
 			httpOnly: true, // prevent XSS attack

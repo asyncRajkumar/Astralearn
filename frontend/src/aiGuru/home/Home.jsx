@@ -278,7 +278,7 @@ function Home() {
             };
 
             const speakTimeout = setTimeout(handleSpeech, 300);
-            
+
             return () => {
                 clearTimeout(speakTimeout);
                 if (synthRef.current.speaking) {
@@ -299,6 +299,25 @@ function Home() {
         }
     };
 
+    const removeImage = () => {
+        setSelectedImage(null);
+    };
+
+    const handleSubmit = () => {
+        if (inputMethod === 'text') {
+            handleTextSubmit();
+        } else {
+            onSent();
+        }
+        setSelectedImage(null);
+    };
+
+    const handleKeyPress = (e) => {
+        if (e.key === 'Enter' && input) {
+            handleSubmit();
+        }
+    };
+
     const gotoProfile = () => {
         navigate(`/profile/${authUser.username}`);
     };
@@ -309,7 +328,7 @@ function Home() {
             lastInputMethodRef.current = 'voice';
             setIsListening(true);
             recognitionRef.current.start();
-            
+
             if (synthRef.current.paused) {
                 synthRef.current.resume();
             }
@@ -324,11 +343,11 @@ function Home() {
         onSent();
     };
 
-    
-// // Function to remove HTML tags
-// const removeHtmlTags = (text) => {
-//     return text.replace(/<[^>]*>/g, '');  // This regex removes HTML tags
-//   };
+
+    // // Function to remove HTML tags
+    // const removeHtmlTags = (text) => {
+    //     return text.replace(/<[^>]*>/g, '');  // This regex removes HTML tags
+    //   };
 
 
     return (
@@ -362,73 +381,94 @@ function Home() {
                                     <hr />
                                 </div>
                             ) : (
-                                
+
                                 // <p dangerouslySetInnerHTML={{ __html: resultData }}></p>
                                 // <p style={{ whiteSpace: "pre-wrap" }}>{htmlToReact(resultData)}</p>
-                                <div>
-                                <MarkdownRenderer content={resultData} />
+                                <div className='result-content'>
+                                    {selectedImage && (
+                                        <div className='image-bubble'>
+                                            <img src={selectedImage} alt='Uploaded Preview' />
+                                        </div>
+                                    )}
+                                    <MarkdownRenderer content={resultData} />
                                 </div>
-                                
+
                             )}
-                           {/* {console.log(resultData)} */}
+                            {/* {console.log(resultData)} */}
                         </div>
                     </div>
                 )}
 
-                <div className='main-bottom'>
-                    <div className='search-box'>
+                <div className="main-bottom">
+                    {selectedImage && (
+                        <div className="inline-image-preview">
+                            <img
+                                src={selectedImage}
+                                alt="Uploaded Preview"
+                                className="preview-thumbnail"
+                            />
+                            <button
+                                className="remove-image-btn"
+                                onClick={removeImage}
+                            >
+                                ×
+                            </button>
+                        </div>
+                    )}
+
+                    <div className="search-box">
                         <input
                             onChange={(e) => setInput(e.target.value)}
                             value={input}
-                            type='text'
-                            placeholder='Enter the Prompt Here'
-                            onKeyPress={(e) => {
-                                if (e.key === 'Enter' && input) {
-                                    handleTextSubmit();
-                                }
-                            }}
+                            type="text"
+                            placeholder="Enter the Prompt Here"
+                            onKeyPress={handleKeyPress}
                         />
+
                         <div>
-                            <label htmlFor='upload-image'>
-                                <img src={assets.gallery_icon} alt='' style={{ cursor: 'pointer' }} />
+                            <label htmlFor="upload-image">
+                                <img
+                                    src={assets.gallery_icon}
+                                    alt="Upload image"
+                                    style={{ cursor: 'pointer' }}
+                                />
                             </label>
                             <input
-                                id='upload-image'
-                                type='file'
-                                accept='image/*'
+                                id="upload-image"
+                                type="file"
+                                accept="image/*"
                                 style={{ display: 'none' }}
                                 onChange={handleImageUpload}
                             />
+
                             <img
                                 src={assets.mic_icon}
-                                alt='mic'
+                                alt="Microphone"
                                 style={{ cursor: 'pointer' }}
                                 onClick={startListening}
                                 title="Click to speak"
                                 className={isListening ? 'mic-listening' : ''}
                             />
+
                             {input && (
                                 <img
                                     src={assets.send_icon}
-                                    alt='send'
+                                    alt="Send"
                                     onClick={handleTextSubmit}
                                 />
                             )}
                         </div>
-                        <button className='theme-toggle' onClick={toggleTheme}>
-                            {theme === 'light' ? <FaMoon color='white' /> : <FaSun color='white' />}
+
+                        <button className="theme-toggle" onClick={toggleTheme}>
+                            {theme === 'light' ? <FaMoon color="white" /> : <FaSun color="white" />}
                         </button>
                     </div>
+
                     {isListening && (
-                        <p className='listening-text'>Listening...</p>
+                        <p className="listening-text">Listening...</p>
                     )}
-                    {selectedImage && (
-                        <div className='image-preview'>
-                            <p>Preview:</p>
-                            <img src={selectedImage} alt='Uploaded Preview' />
-                        </div>
-                    )}
-                    <div className='bottom-info'>
+
+                    <div className="bottom-info">
                         <p>
                             AI Guru may display inaccurate info, including about people, so
                             double-check its responses. Your privacy & AstraLearn
