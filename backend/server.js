@@ -42,12 +42,13 @@ const __dirname = path.resolve();
 
 
 app.use(cors({
-    origin: 'http://localhost:5173',  // Allow requests from frontend
+    origin: '*',  // Allow requests from frontend
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     credentials: true
 }));
 
-app.use(express.json({ limit: "5mb" })); // parse JSON request bodies
+app.use(express.json());
+const _dirname=path.dirname("") // parse JSON request bodies
 app.use(cookieParser());
 
 app.use("/api/v1/auth", authRoutes);
@@ -71,10 +72,10 @@ app.use("/api/v1/modules", moduleRoutes);
 app.use("/api/v1/lessons", lessonRoutes);
 app.use("/api/v1/progress", progressRoutes);
 
-app.use(express.static(path.join(__dirname, "/frontend/dist")));
+app.use(express.static(path.join(_dirname, "../frontend/dist")));
 
 app.get("*", (req, res) => {
-    res.sendFile(path.resolve(__dirname, "frontend", "dist", "index.html"));
+    res.sendFile(path.resolve(_dirname, "frontend", "dist", "index.html"));
 });
 
 
