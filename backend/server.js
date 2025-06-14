@@ -42,7 +42,7 @@ const __dirname = path.resolve();
 
 
 app.use(cors({
-    origin: '*',  // Allow requests from frontend
+    origin: 'http://localhost:5173',  // Allow requests from frontend
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     credentials: true
 }));
