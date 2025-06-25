@@ -21,6 +21,7 @@ const DUMMY_USERS = [
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [loadingUser, setLoadingUser] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -28,7 +29,12 @@ export function AuthProvider({ children }) {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
       setUser(JSON.parse(savedUser));
+      console.log('AuthProvider: Restored user from localStorage:', JSON.parse(savedUser));
+    } else {
+      console.log('AuthProvider: No user found in localStorage');
     }
+    setLoadingUser(false);
+    console.log('AuthProvider: loadingUser set to false');
   }, []);
 
   const login = async (email, password) => {
@@ -44,6 +50,8 @@ export function AuthProvider({ children }) {
     const { password: _, ...userWithoutPassword } = foundUser;
     setUser(userWithoutPassword);
     localStorage.setItem('user', JSON.stringify(userWithoutPassword));
+    localStorage.setItem('token', 'dummy-token'); // Ensure dummy token is set for API
+    console.log('AuthProvider: login set user and token:', userWithoutPassword, 'token:', localStorage.getItem('token'));
   };
 
   const signup = async (name, email, password) => {
@@ -62,11 +70,15 @@ export function AuthProvider({ children }) {
 
     setUser(newUser);
     localStorage.setItem('user', JSON.stringify(newUser));
+    localStorage.setItem('token', 'dummy-token'); // Ensure dummy token is set for API
+    console.log('AuthProvider: signup set user and token:', newUser, 'token:', localStorage.getItem('token'));
   };
 
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
+    localStorage.removeItem('token'); // Remove token on logout
+    console.log('AuthProvider: logout removed user and token');
     navigate('/');
   };
 
@@ -84,7 +96,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, signup, logout, forgotPassword }}>
+    <AuthContext.Provider value={{ user, loadingUser, login, signup, logout, forgotPassword, setUser }}>
       {children}
     </AuthContext.Provider>
   );

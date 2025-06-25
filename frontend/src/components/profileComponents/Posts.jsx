@@ -9,7 +9,8 @@ const Posts = ({ user }) => {
     const [visiblePosts, setVisiblePosts] = useState(2);
     const getPosts=async()=>{
         try {
-            const res=await axios.get(`http://localhost:5001/api/v1/posts/posts/${user._id}`,{withCredentials:true});
+            const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+            const res=await axios.get(`${apiUrl}/api/v1/posts/posts/${user._id}`,{withCredentials:true});
             if(res && res.data.posts){
                 setPosts(res.data.posts);
             }

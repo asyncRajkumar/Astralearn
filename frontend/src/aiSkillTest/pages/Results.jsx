@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTest } from '../../context/TestContext';
 
 function Results() {
+  const SESSION_KEY = 'aiskill_session_testResults';
+
   const navigate = useNavigate();
   const location = useLocation();
   const { results } = useTest();
@@ -42,6 +44,40 @@ function Results() {
       }
     });
   };
+  // Helper: Get and update session test results
+  const getSessionTestResults = () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(SESSION_KEY)) || [];
+    } catch {
+      return [];
+    }
+  };
+  const setSessionTestResults = (testResults) => {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(testResults));
+  };
+
+  // Add this test to session and go to Progress
+  const handleViewProgress = () => {
+    // Compose a result object for Progress page
+    const skill = preferences?.skillInterest || finalSkillAreas[0] || 'General Skills';
+    const score = percentage;
+    const date = new Date().toISOString().slice(0, 10);
+    const assessment = {
+      skill,
+      score,
+      date,
+      feedback: testResults.feedback,
+      areas: finalSkillAreas,
+      detailedFeedback: testResults.detailedFeedback
+    };
+    // Add to session
+    const prev = getSessionTestResults();
+    const updated = [...prev, assessment];
+    setSessionTestResults(updated);
+    // Navigate to Progress with session data
+    navigate('/aiskill/progress', { state: { testResults: updated } });
+  };
+
   const handleGetCertificate = () => {
     // Use the exact skill interest that was typed in the form
     const skillInterest = preferences?.skillInterest || finalSkillAreas[0] || "General Skills";
@@ -105,6 +141,13 @@ function Results() {
             className="px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors"
           >
             View Recommendations
+          </button>
+
+          <button
+            onClick={handleViewProgress}
+            className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+          >
+            View Progress
           </button>
   
           <button
