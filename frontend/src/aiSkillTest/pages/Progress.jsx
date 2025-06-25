@@ -1,21 +1,23 @@
 import { Award, Clock, Target, TrendingUp } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 function Progress() {
+  const navigate = useNavigate();
   const assessments = [
     {
-      date: '2024-01-15',
+      date: '2025-06-23',
       score: 82,
       improvement: '+5%',
       areas: ['Machine Learning', 'Deep Learning'],
     },
     {
-      date: '2023-12-01',
+      date: '2025-06-22',
       score: 77,
       improvement: '+3%',
       areas: ['Neural Networks', 'Computer Vision'],
     },
     {
-      date: '2023-11-15',
+      date: '2025-06-22',
       score: 74,
       improvement: '+7%',
       areas: ['Data Processing', 'Model Evaluation'],
@@ -33,7 +35,7 @@ function Progress() {
               <TrendingUp className="h-5 w-5 text-indigo-600" />
               <h3 className="font-semibold">Overall Progress</h3>
             </div>
-            <p className="text-2xl font-bold text-indigo-600">82%</p>
+            <p className="text-2xl font-bold text-indigo-600">78%</p>
           </div>
 
           <div className="bg-indigo-50 p-6 rounded-lg">
@@ -83,6 +85,29 @@ function Progress() {
                       </span>
                     ))}
                   </div>
+                </div>
+                <div className="mt-4 text-right">
+                  <button
+                    className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors text-sm"
+                    onClick={() => {
+                      navigate('/aiskill/certificate', {
+                        state: {
+                          results: {
+                            percentage: assessment.score,
+                            feedback: `Certificate for ${assessment.areas.join(', ')}`,
+                            skillArea: assessment.areas[0] || 'General Skills',
+                            testType: 'Assessment',
+                          },
+                          preferences: {
+                            skillInterest: assessment.areas[0] || 'General Skills',
+                            testType: 'Assessment',
+                          }
+                        }
+                      });
+                    }}
+                  >
+                    View Certificate
+                  </button>
                 </div>
               </div>
             </div>

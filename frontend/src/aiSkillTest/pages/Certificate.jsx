@@ -79,8 +79,8 @@ function Certificate() {
             <p className="text-3xl font-semibold my-6 text-indigo-700">{authUser?.name || 'Student'}</p>
             <p className="text-xl text-gray-600">has successfully completed the</p>
             <p className="text-2xl font-bold text-gray-800 my-6">{skillArea}</p>
-            <p className="text-xl text-gray-600">with an outstanding score of</p>
-            <p className="text-4xl font-bold text-indigo-600 my-6">{results.percentage}%</p>
+            <p className="text-xl text-gray-600">Final Score:</p>
+            <p className="text-4xl font-bold text-indigo-600 my-6">{Number(results.percentage).toFixed(2)}%</p>
             <p className="text-lg text-gray-700 italic mt-4">"{results.feedback}"</p>
           </div>
           
