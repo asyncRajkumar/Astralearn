@@ -32,7 +32,7 @@ const LoginPage = () => {
 					</div> */}
 					<div className="flex flex-col lg:flex-row items-center justify-center mt-4">
 						<div className="text-center lg:text-left max-w-md">
-						  <p className="flex items-center justify-center"><p className="w-2/5 border-t-2 border-t-slate-400"></p><p className="w-1/5 text-center">OR</p><p className="w-2/5 border-t-2 border-t-slate-400"></p></p>
+						  <div className="flex items-center justify-center"><div className="w-2/5 border-t-2 border-t-slate-400"></div><div className="w-1/5 text-center">OR</div><div className="w-2/5 border-t-2 border-t-slate-400"></div></div>
 						  <p className="p text-center">By clicking Continue to join or sign in, you agree to EduVerse’s <span className="text-[#110CF6] font-bold cursor-pointer">User Agreement , Privacy Policy</span>, and <span className="text-[#110CF6] font-bold cursor-pointer">Cookie Policy.</span></p>
 						  {/* <p className="p-1 w-full mx-auto text-lg text-center border-2 border-black rounded-xl flex justify-center gap-2 items-center cursor-pointer mt-2"><img className="w-7 h-7" src="/googleIcon.png"/><p>Continue With Google</p></p> */}
 						  <GoogleSignIn/>

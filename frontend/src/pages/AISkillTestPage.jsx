@@ -1,12 +1,15 @@
 import { Outlet } from "react-router-dom"
 import Navbar from "../aiSkillTest/components/Navbar"
+import { ProgressProvider } from "../aiSkillTest/context/ProgressContext";
 
 const AISkillTestPage = () => {
   return (
-    <div>
+    <ProgressProvider>
+      <div>
         <Navbar/>
         <Outlet/>
-    </div>
+      </div>
+    </ProgressProvider>
   )
 }
 

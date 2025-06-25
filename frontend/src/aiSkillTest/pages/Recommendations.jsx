@@ -8,26 +8,57 @@ function Recommendations() {
   const navigate = useNavigate();
   const location = useLocation();
   
-  const { score = 0, skillAreas = [], feedback = '' } = location.state || {};
+  const DEFAULT_SKILL_AREAS = ['Artificial Intelligence', 'Machine Learning', 'Deep Learning'];
   const [recommendations, setRecommendations] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const { score = 0, skillAreas = [], feedback = '' } = location.state || {};
+    const isDefault = !location.state || !skillAreas || skillAreas.length === 0;
+    const activeSkillAreas = isDefault ? DEFAULT_SKILL_AREAS : skillAreas;
+
+    // If default (navbar), show static recommendations instantly
+    if (isDefault) {
+      setRecommendations(
+        activeSkillAreas.flatMap(skill => [
+          {
+            title: `${skill} - Comprehensive Course`,
+            url: `https://www.coursera.org/search?query=${encodeURIComponent(skill)}`,
+            source: 'Coursera',
+            skillArea: skill
+          },
+          {
+            title: `${skill} - Professional Tutorial`,
+            url: `https://www.udemy.com/courses/search/?q=${encodeURIComponent(skill)}`,
+            source: 'Udemy',
+            skillArea: skill
+          },
+          {
+            title: `${skill} - Documentation`,
+            url: `https://www.google.com/search?q=${encodeURIComponent(skill + " tutorial")}`,
+            source: 'Various Sources',
+            skillArea: skill
+          }
+        ])
+      );
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    // Else (coming from results), do AI fetch as before
     const fetchRecommendations = async () => {
       try {
         setLoading(true);
         setError(null);
 
-        // Use correct skill areas, not defaulting to "General Skills"
-        const activeSkillAreas = skillAreas.length > 0 ? skillAreas : [];
-
-        if (activeSkillAreas.length === 0) {
+        // Only show error if coming from results and no skills detected
+        if (!isDefault && activeSkillAreas.length === 0) {
           setError('No specific skill areas detected.');
           return;
         }
 
-        // const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
         const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
         const prompt = `As a learning advisor, provide personalized learning recommendations.
@@ -100,7 +131,7 @@ function Recommendations() {
     };
 
     fetchRecommendations();
-  }, [score, skillAreas, feedback]);
+  }, [location.state]);
 
   if (loading) {
     return (

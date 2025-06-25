@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/layout/Layout";
+import { AuthProvider } from "./context/AuthContext";
 
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { useQuery } from "@tanstack/react-query";
@@ -63,56 +64,57 @@ function App() {
 
 	return (
 		<>
-			<GoogleOAuthProvider clientId={clientId}>
-				<TestProvider>
-					<Routes>
-						<Route element={<Layout />}>
-							<Route path='/' element={authUser ? <HomePage /> : <Navigate to={"/landingpage"} />} />
-							<Route path='/signup/:type' element={!authUser ? <SignUpPage /> : <Navigate to={"/"} />} />
-							<Route path='/login' element={!authUser ? <LoginPage /> : <Navigate to={'/'} />} />
-							<Route path='/notifications' element={authUser ? <NotificationsPage /> : <Navigate to={"/login"} />} />
-							<Route path='/network' element={authUser ? <NetworkPage /> : <Navigate to={"/login"} />} />
-							<Route path='/events' element={authUser ? <Events /> : <Navigate to={"/login"} />} />
-							<Route path='/event/:eventId' element={authUser ? <EventDetail /> : <Navigate to={"/login"} />} />
-							<Route path='/post/:postId' element={authUser ? <PostPage /> : <Navigate to={"/login"} />} />
-							<Route path='/profile/:username' element={authUser ? <ProfilePage /> : <Navigate to={"/login"} />} />
-							<Route path='/resetPassword' element={authUser ? <HomePage /> : <ResetPassword />} />
-							<Route path='/messages' element={authUser ? <MessageRoom /> : <Navigate to={"/"} />} />
-							<Route path='/internships' element={authUser ? <Internship /> : <Navigate to={"/"} />} />
-						</Route>
-						<Route path="/landingpage" element={<NewLandingPage />} />
-						<Route path="/type" element={!authUser ? <LandingPage /> : <Navigate to='/' />} />
-						<Route path="/aiguru" element={<AIGuru />}>
-							<Route path="" element={<Home />} />
-							<Route path="settings" element={<Settings />} />
-						</Route>
+			<AuthProvider>
+				<GoogleOAuthProvider clientId={clientId}>
+					<TestProvider>
+						<Routes>
+							<Route element={<Layout />}>
+								<Route path='/' element={authUser ? <HomePage /> : <Navigate to={"/landingpage"} />} />
+								<Route path='/signup/:type' element={!authUser ? <SignUpPage /> : <Navigate to={"/"} />} />
+								<Route path='/login' element={!authUser ? <LoginPage /> : <Navigate to={'/'} />} />
+								<Route path='/notifications' element={authUser ? <NotificationsPage /> : <Navigate to={"/login"} />} />
+								<Route path='/network' element={authUser ? <NetworkPage /> : <Navigate to={"/login"} />} />
+								<Route path='/events' element={authUser ? <Events /> : <Navigate to={"/login"} />} />
+								<Route path='/event/:eventId' element={authUser ? <EventDetail /> : <Navigate to={"/login"} />} />
+								<Route path='/post/:postId' element={authUser ? <PostPage /> : <Navigate to={"/login"} />} />
+								<Route path='/profile/:username' element={authUser ? <ProfilePage /> : <Navigate to={"/login"} />} />
+								<Route path='/resetPassword' element={authUser ? <HomePage /> : <ResetPassword />} />
+								<Route path='/messages' element={authUser ? <MessageRoom /> : <Navigate to={"/"} />} />
+								<Route path='/internships' element={authUser ? <Internship /> : <Navigate to={"/"} />} />
+							</Route>
+							<Route path="/landingpage" element={<NewLandingPage />} />
+							<Route path="/type" element={!authUser ? <LandingPage /> : <Navigate to='/' />} />
+							<Route path="/aiguru" element={<AIGuru />}>
+								<Route path="" element={<Home />} />
+								<Route path="settings" element={<Settings />} />
+							</Route>
 
-						<Route path="/aiskill" element={<AISkillTestPage />}>
-							<Route path="assessment" element={<Assessment />} />
-							<Route path="test" element={<TestInterface />} />
-							<Route path="results" element={<Results />} />
-							<Route path="recommendations" element={<Recommendations />} />
-							<Route path="progress" element={<Progress />} />
-							<Route path="certificate" element={<Certificate />} />
-						</Route>
-						
-						{/* AI Tutor Routes */}
-						<Route path="/aitutor/role-selection" element={<RoleSelectionPage />} />
-						<Route path="/aitutor" element={<AITutor />}>
-							<Route path="current-course" element={<CurrentCoursePage />} />
-							<Route path="create-course" element={<CreateCoursePage />} />
-							<Route path="course-library" element={<CourseLibraryPage />} />
-							<Route path="course/:courseId" element={<CourseDetailPage />} />
-							<Route path="course/:courseId/module/:moduleId" element={<ModuleDetailPage />} />
-							<Route path="course/:courseId/module/:moduleId/lesson/:lessonId" element={<ModuleDetailPage />} />
-						</Route>
-					</Routes>
-				</TestProvider>
-				<Toaster />
-			</GoogleOAuthProvider>
+							<Route path="/aiskill" element={<AISkillTestPage />}>
+								<Route path="assessment" element={<Assessment />} />
+								<Route path="test" element={<TestInterface />} />
+								<Route path="results" element={<Results />} />
+								<Route path="recommendations" element={<Recommendations />} />
+								<Route path="progress" element={<Progress />} />
+								<Route path="certificate" element={<Certificate />} />
+							</Route>
+							
+							{/* AI Tutor Routes */}
+							<Route path="/aitutor/role-selection" element={<RoleSelectionPage />} />
+							<Route path="/aitutor" element={<AITutor />}>
+								<Route path="current-course" element={<CurrentCoursePage />} />
+								<Route path="create-course" element={<CreateCoursePage />} />
+								<Route path="course-library" element={<CourseLibraryPage />} />
+								<Route path="course/:courseId" element={<CourseDetailPage />} />
+								<Route path="course/:courseId/module/:moduleId" element={<ModuleDetailPage />} />
+								<Route path="course/:courseId/module/:moduleId/lesson/:lessonId" element={<ModuleDetailPage />} />
+							</Route>
+						</Routes>
+						<Toaster />
+					</TestProvider>
+				</GoogleOAuthProvider>
+			</AuthProvider>
 		</>
 	);
 }
 
 export default App;
-

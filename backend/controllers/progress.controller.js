@@ -1,6 +1,38 @@
 import User from "../models/user.model.js";
 import mongoose from "mongoose";
 
+// Get overall user progress (mock implementation)
+export const getUserProgress = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    // Fetch user from DB to get completedLessons and other real data if needed
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found in database' });
+    }
+
+    // Calculate mock progress values
+    const completedLessons = user.completedLessons || [];
+    // Example: overallProgress is % of completed lessons (mock logic)
+    const totalLessons = 10; // TODO: Replace with real lesson count
+    const overallProgress = totalLessons > 0 ? Math.round((completedLessons.length / totalLessons) * 100) : 0;
+
+    res.status(200).json({
+      overallProgress: overallProgress,
+      skillsMastered: 3, // mock
+      hoursSpent: 12, // mock
+      skillProficiency: { 'JavaScript': 80, 'React': 70 }, // mock
+      assessmentHistory: [
+        { date: '2024-06-01', score: 85, areas: ['JavaScript', 'React'], improvement: '+5%' },
+        { date: '2024-05-15', score: 80, areas: ['JavaScript'], improvement: null }
+      ]
+    });
+  } catch (error) {
+    console.error('getUserProgress error:', error);
+    res.status(500).json({ message: 'Failed to fetch user progress', error });
+  }
+};
+
 // Mark a lesson as complete for a user
 export const markLessonComplete = async (req, res) => {
   try {
@@ -18,6 +50,9 @@ export const markLessonComplete = async (req, res) => {
 
     // Prevent duplicate completion
     const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found in database' });
+    }
     if (!user.completedLessons) {
       user.completedLessons = [];
     }
@@ -49,6 +84,9 @@ export const getCompletedLessons = async (req, res) => {
       courseId = mongoose.Types.ObjectId.isValid(courseId) ? new mongoose.Types.ObjectId(courseId) : courseId;
     } catch (e) {}
     const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found in database' });
+    }
     const completed = user.completedLessons.filter(
       (item) => item.courseId.toString() === courseId.toString()
     );
