@@ -10,7 +10,7 @@ function Certificate() {
   const navigate = useNavigate();
   const certificateRef = useRef(null);
   const { data: authUser } = useQuery({ queryKey: ["authUser"] });
-  console.log(authUser);
+
   // Always get test results from sessionStorage for fallback list
   const SESSION_KEY = 'aiskill_session_testResults';
   let testResults = [];
