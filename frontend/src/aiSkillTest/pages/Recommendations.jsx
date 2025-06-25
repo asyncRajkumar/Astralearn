@@ -9,15 +9,15 @@ function Recommendations() {
   const location = useLocation();
   
   const DEFAULT_SKILL_AREAS = ['Artificial Intelligence', 'Machine Learning', 'Deep Learning'];
-  const { score = 0, skillAreas = [], feedback = '' } = location.state || {};
-  // If coming from navbar (no state) or skillAreas is empty, use defaults
-  const isDefault = !location.state || !skillAreas || skillAreas.length === 0;
-  const activeSkillAreas = isDefault ? DEFAULT_SKILL_AREAS : skillAreas;
   const [recommendations, setRecommendations] = useState([]);
-  const [loading, setLoading] = useState(isDefault ? false : true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const { score = 0, skillAreas = [], feedback = '' } = location.state || {};
+    const isDefault = !location.state || !skillAreas || skillAreas.length === 0;
+    const activeSkillAreas = isDefault ? DEFAULT_SKILL_AREAS : skillAreas;
+
     // If default (navbar), show static recommendations instantly
     if (isDefault) {
       setRecommendations(
@@ -131,7 +131,7 @@ function Recommendations() {
     };
 
     fetchRecommendations();
-  }, [score, skillAreas, feedback]);
+  }, [location.state]);
 
   if (loading) {
     return (

@@ -10,9 +10,11 @@ export const ProgressProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
   const maxRetries = 3;
-  const { user } = useAuth();
+  const { user, loadingUser } = useAuth();
 
   useEffect(() => {
+    if (loadingUser) return; // Wait until user is loaded
+    console.log('ProgressProvider: user =', user, 'loadingUser =', loadingUser);
     const fetchProgress = async () => {
       try {
         if (!user) {
@@ -69,7 +71,15 @@ export const ProgressProvider = ({ children }) => {
     };
 
     fetchProgress();
-  }, [retryCount, user]);
+  }, [retryCount, user, loadingUser]);
+
+  if (loadingUser) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <p className="text-gray-600">Loading authentication...</p>
+      </div>
+    );
+  }
 
   return (
     <ProgressContext.Provider value={{ progressData, loading, error }}>

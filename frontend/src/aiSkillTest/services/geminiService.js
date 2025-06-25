@@ -175,8 +175,12 @@ const generateEvaluationPrompt = (questions, userAnswers, testType, userInput = 
 
 export const generateQuestions = async (skillInterest, testType, knowledgeLevel, userInput = '') => {
   try {
+    // Ensure skillInterest is trimmed and fallback only if empty
+    skillInterest = (skillInterest || '').trim();
+    if (!skillInterest) skillInterest = 'General Skills';
     const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
     const prompt = generatePrompt(skillInterest, testType, knowledgeLevel, userInput);
+    console.log('[GeminiService] Prompt sent to Gemini:', prompt);
     
     const result = await model.generateContent(prompt);
     const response = await result.response;

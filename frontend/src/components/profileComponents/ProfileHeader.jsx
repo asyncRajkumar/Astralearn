@@ -91,7 +91,7 @@ const ProfileHeader = ({userData,isOwnProfile}) => {
             </div>
             <div className="px-4">
                 <div className="flex justify-between">
-                    <p className="font-semibold text-lg">{userData.name} <spna className="pl-1 text-gray-500 text-sm font-normal">{userData.type}</spna></p>
+                    <p className="font-semibold text-lg">{userData.name} <span className="pl-1 text-gray-500 text-sm font-normal">{userData.type}</span></p>
                     <p className="font-semibold text-lg">{userData. universityName}</p>
                 </div>
                 <p>{userData.bio}</p>
@@ -99,8 +99,8 @@ const ProfileHeader = ({userData,isOwnProfile}) => {
                 <hr className="border border-gray-500 my-2"/>
                 <h2 className="font-bold">About</h2>
                 <p className="text-justify pb-2">{userData.about}</p>
-                <p className="text-justify pb-2 font-semibold font-mono"><spna className="font-semibold">Email :</spna>{userData.email}</p>
-                <p className="text-justify pb-2 font-semibold font-mono"><spna className="font-semibold">Phone :</spna>{userData.phone}</p>
+                <p className="text-justify pb-2 font-semibold font-mono"><span className="font-semibold">Email :</span>{userData.email}</p>
+                <p className="text-justify pb-2 font-semibold font-mono"><span className="font-semibold">Phone :</span>{userData.phone}</p>
             </div>
         </div>
     )
