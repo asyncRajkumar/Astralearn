@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { axiosInstance } from "../lib/axios";
@@ -18,6 +18,7 @@ import Skill from "../components/profileComponents/Skill";
 const ProfilePage = () => {
   const { username } = useParams();
   const queryClient = useQueryClient();
+  const [isFlipping, setIsFlipping] = useState(false);
 
   const { data: authUser, isLoading } = useQuery({
     queryKey: ["authUser"],
@@ -38,12 +39,26 @@ const ProfilePage = () => {
     },
   });
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIsFlipping(true);
+      setTimeout(() => setIsFlipping(false), 600); // Animation duration
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   if (isLoading || isUserProfileLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
-          <p className="text-gray-600">Loading profile...</p>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+        <div className="text-center animate-pulse">
+          <div className="relative mx-auto mb-6">
+            <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            </div>
+            <div className="absolute inset-0 rounded-full border-4 border-blue-500 border-t-transparent animate-spin"></div>
+          </div>
+          <p className="text-gray-600 font-medium">Loading profile...</p>
         </div>
       </div>
     );
@@ -58,35 +73,37 @@ const ProfilePage = () => {
 
   const SectionHeader = ({ icon: Icon, title }) => (
     <div className="flex items-center gap-3 mb-6">
-      <div className="p-2 bg-blue-50 rounded-lg">
-        <Icon className="w-6 h-6 text-blue-600" />
+      <div className="p-2 bg-blue-50 rounded-lg shadow-inner transition-all duration-300 group-hover:bg-blue-100">
+        <Icon className="w-6 h-6 text-blue-600 transition-transform duration-300 group-hover:scale-110" />
       </div>
-      <h2 className="text-2xl font-semibold text-gray-800">{title}</h2>
+      <h2 className="text-xl md:text-2xl font-semibold text-gray-800">{title}</h2>
     </div>
   );
 
   const Section = ({ icon, title, children }) => (
-    <div className="bg-white rounded-xl shadow-sm p-6 md:p-8 transition-all duration-300 hover:shadow-md border border-gray-100">
+    <div className="bg-white rounded-xl shadow-sm p-6 md:p-8 border border-gray-100 
+                    transition-all duration-500 hover:shadow-md group
+                    hover:-translate-y-1 hover:border-blue-100">
       <SectionHeader icon={icon} title={title} />
       {children}
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-6xl mx-auto px-4 py-12 space-y-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 space-y-8">
         {/* Profile Header Section */}
         <div className="bg-white rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md border border-gray-100">
           <ProfileHeader 
             userData={userData} 
             isOwnProfile={isOwnProfile} 
-            onSave={handleSave} 
+            isFlipping={isFlipping}
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
           {/* Left Column */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-6 md:space-y-8">
             <Section icon={FileText} title="Posts">
               <Posts user={userData} />
             </Section>
@@ -109,7 +126,7 @@ const ProfilePage = () => {
           </div>
 
           {/* Right Column */}
-          <div className="space-y-8">
+          <div className="space-y-6 md:space-y-8">
             <Section icon={GraduationCap} title="Education">
               <Education user={userData} isOwnProfile={isOwnProfile} />
             </Section>
