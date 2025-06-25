@@ -47,6 +47,7 @@ function Internship() {
   const [showEasyApply, setShowEasyApply] = useState(false);
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [internships, setInternships] = useState([]);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
   // Job listings data
   const jobs = [
@@ -401,6 +402,16 @@ function Internship() {
     };
   }, []);
 
+  // Check for mobile view
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const getLogoBackground = (color) => {
     return color || "#f3f4f6";
   };
@@ -431,7 +442,7 @@ function Internship() {
 
   const getAllInternships = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/v1/internship", { withCredentials: true });
+      const res = await axios.get("http://localhost:5001/api/v1/internship", { withCredentials: true });
       if (res.data?.internships) {
         setInternships(res.data?.internships);
       }
@@ -463,10 +474,6 @@ function Internship() {
               >
                 <RefreshCw size={20} />
               </button>
-              {/* <div className="flex items-center">
-                <LinkedinIcon className="text-blue-600" size={28} />
-                <span className="ml-1 font-semibold">LinkedIn</span>
-              </div> */}
             </div>
 
             <div className="flex items-center space-x-2">
@@ -490,23 +497,22 @@ function Internship() {
       {/* Navigation */}
       <nav className="bg-white border-b border-gray-300 py-2">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between">
-            {/* <div className="flex items-center">
-              <LinkedinIcon className="text-blue-600" size={36} />
-               */}
-            <div className="relative ml-2 flex items-center bg-gray-100 rounded-md">
-              <div className="px-3 py-2">
-                <Search size={20} className="text-gray-500" />
+          <div className="flex flex-col md:flex-row md:items-center justify-between">
+            <div className="flex items-center mb-2 md:mb-0">
+              <div className="relative flex items-center bg-gray-100 rounded-md w-full md:w-auto">
+                <div className="px-3 py-2">
+                  <Search size={20} className="text-gray-500" />
+                </div>
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="bg-transparent py-2 pr-3 w-full md:w-64 focus:outline-none"
+                  placeholder="Search jobs"
+                />
               </div>
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-transparent py-2 pr-3 w-64 focus:outline-none"
-              />
-              {/* </div> */}
 
-              <div className="relative ml-2 flex items-center bg-gray-100 rounded-md">
+              <div className="relative ml-2 flex items-center bg-gray-100 rounded-md w-full md:w-auto">
                 <div className="px-3 py-2">
                   <MapPin size={20} className="text-gray-500" />
                 </div>
@@ -514,19 +520,20 @@ function Internship() {
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="bg-transparent py-2 pr-3 w-64 focus:outline-none"
+                  className="bg-transparent py-2 pr-3 w-full md:w-64 focus:outline-none"
+                  placeholder="Location"
                 />
               </div>
 
               <button
-                className="ml-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                className="ml-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 whitespace-nowrap"
                 onClick={handleSearch}
               >
                 Search
               </button>
             </div>
 
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-4 justify-between md:justify-start overflow-x-auto py-2 md:py-0">
               <div className="relative cursor-pointer" onClick={toggleNotifications}>
                 <Bell size={24} />
                 <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
@@ -603,7 +610,6 @@ function Internship() {
                   </div>
                 )}
               </div>
-
 
               <img
                 src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
@@ -797,12 +803,12 @@ function Internship() {
 
       {/* Main Content */}
       <div className="container mx-auto px-4 py-4">
-        <div className="flex flex-col md:flex-row">
+        <div className="flex flex-col lg:flex-row">
           {/* Left Column - Job Listings */}
-          <div className="w-full md:w-1/2 bg-white border border-gray-300 rounded-md overflow-hidden mb-4 md:mb-0">
+          <div className={`w-full ${internships.length > 0 ? 'lg:w-1/2' : 'lg:w-full'} bg-white border border-gray-300 rounded-md overflow-hidden mb-4 lg:mb-0`}>
             <div className="p-4 border-b border-gray-300">
-              <div className="flex justify-between items-center">
-                <div>
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
+                <div className="mb-2 sm:mb-0">
                   <h2 className="text-lg font-medium">software engineer intern in Bengaluru, Karnataka, India</h2>
                   <p className="text-sm text-gray-500">1,168 results</p>
                 </div>
@@ -827,9 +833,6 @@ function Internship() {
               >
                 <div className="flex">
                   <div className="mr-3">
-                    {/* <div className={`w-12 h-12 ${job.logoColor} ${job.logoShape} flex items-center justify-center`}>
-                      <span>{job.logo}</span>
-                    </div> */}
                     <div
                       className={`w-12 h-12 flex items-center justify-center ${job.logoShape === 'rounded' ? 'rounded-md' :
                         job.logoShape === 'rounded-full' ? 'rounded-full' : ''
@@ -841,17 +844,16 @@ function Internship() {
                           job.logoShape === 'rounded-full' ? 'rounded-full' : ''
                           }`} />
                       ) : (
-                        // <Briefcase className="text-gray-400" />
                         <p>{job.company[0]}</p>
                       )}
                     </div>
                   </div>
-                  <div>
-                    <h3 className="text-blue-600 font-medium">{job.title}</h3>
-                    <p className="text-sm">{job.company}</p>
-                    <p className="text-sm text-gray-500">{job.location}</p>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-blue-600 font-medium truncate">{job.title}</h3>
+                    <p className="text-sm truncate">{job.company}</p>
+                    <p className="text-sm text-gray-500 truncate">{job.location}</p>
                     <div className="flex items-center mt-1">
-                      <p className="text-sm text-gray-500 mr-2">{job.timePosted && timeAgo(job.timePosted)}</p>
+                      <p className="text-sm text-gray-500 mr-2 truncate">{job.timePosted && timeAgo(job.timePosted)}</p>
                       {job.hasEasyApply && (
                         <div className="flex items-center text-sm text-gray-500">
                           <span className="inline-block w-4 h-4 mr-1">
@@ -859,13 +861,13 @@ function Internship() {
                               <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"></path>
                             </svg>
                           </span>
-                          Easy Apply
+                          <span className="truncate">Easy Apply</span>
                         </div>
                       )}
                     </div>
                   </div>
                 </div>
-                <button onClick={(e) => handleDismissJob(job.id, e)}>
+                <button onClick={(e) => handleDismissJob(job.id, e)} className="flex-shrink-0">
                   <X size={20} />
                 </button>
               </div>
@@ -873,154 +875,152 @@ function Internship() {
           </div>
 
           {/* Right Column - Job Details */}
-{     internships.length > 0 && <div className="w-full md:w-1/2 md:ml-4 bg-white border border-gray-300 rounded-md overflow-hidden">
-            <div className="p-4">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center">
-                  {/* <div className={`w-10 h-10 ${internships[selectedJob].logoColor} ${internships[selectedJob].logoShape} flex items-center justify-center mr-3`}>
-                    <span>{jobs[selectedJob].logo}</span>
-                  </div> */}
-                  <div
-                    className={`w-10 h-10 mr-3 flex items-center justify-center ${internships[selectedJob].logoShape === 'rounded' ? 'rounded-md' :
-                      internships[selectedJob].logoShape === 'rounded-full' ? 'rounded-full' : ''
-                      }`}
-                    style={{ backgroundColor: getLogoBackground(internships[selectedJob].logoColor) }}
-                  >
-                    {internships[selectedJob].logo ? (
-                      <img src={internships[selectedJob].logo} alt={`${internships[selectedJob].company} logo`} className={`w-12 h-12 object-cover ${internships[selectedJob].logoShape === 'rounded' ? 'rounded-md' :
+          {internships.length > 0 && (
+            <div className={`w-full lg:w-1/2 ${!isMobile ? 'lg:ml-4' : ''} bg-white border border-gray-300 rounded-md overflow-hidden mt-4 lg:mt-0`}>
+              <div className="p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center">
+                    <div
+                      className={`w-10 h-10 mr-3 flex items-center justify-center ${internships[selectedJob].logoShape === 'rounded' ? 'rounded-md' :
                         internships[selectedJob].logoShape === 'rounded-full' ? 'rounded-full' : ''
-                        }`} />
-                    ) : (
-                      // <Briefcase className="text-gray-400" />
-                      <p>{internships[selectedJob].company[0]}</p>
-                    )}
+                        }`}
+                      style={{ backgroundColor: getLogoBackground(internships[selectedJob].logoColor) }}
+                    >
+                      {internships[selectedJob].logo ? (
+                        <img src={internships[selectedJob].logo} alt={`${internships[selectedJob].company} logo`} className={`w-12 h-12 object-cover ${internships[selectedJob].logoShape === 'rounded' ? 'rounded-md' :
+                          internships[selectedJob].logoShape === 'rounded-full' ? 'rounded-full' : ''
+                          }`} />
+                      ) : (
+                        <p>{internships[selectedJob].company[0]}</p>
+                      )}
+                    </div>
+                    <span className="font-medium">{internships[selectedJob].company}</span>
                   </div>
-                  <span className="font-medium">{internships[selectedJob].company}</span>
+                  <div className="flex items-center space-x-2">
+                    <button>
+                      <ExternalLink size={20} />
+                    </button>
+                    <button>
+                      <Menu size={20} />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <button>
-                    <ExternalLink size={20} />
+
+                <h2 className="text-xl md:text-2xl font-semibold mb-1">{internships[selectedJob].title}</h2>
+                <p className="text-gray-600 mb-2">{internships[selectedJob].location.split('(')[0]} · {internships[selectedJob].timePosted && timeAgo(internships[selectedJob].timePosted)} · Over 100 people clicked apply</p>
+
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {internships[selectedJob].isRemote && (
+                    <div className="flex items-center bg-green-100 text-green-800 px-3 py-1 rounded-full">
+                      <CheckCircle size={16} className="mr-1" />
+                      <span>Remote</span>
+                    </div>
+                  )}
+                  {internships[selectedJob].isFullTime && (
+                    <div className="flex items-center bg-green-100 text-green-800 px-3 py-1 rounded-full">
+                      <CheckCircle size={16} className="mr-1" />
+                      <span>Full-time</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-3 mb-6">
+                  <button
+                    className="px-4 py-2 bg-blue-600 text-white rounded-md flex items-center hover:bg-blue-700 whitespace-nowrap"
+                    onClick={handleApplyJob}
+                  >
+                    Apply <ExternalLink size={16} className="ml-1" />
                   </button>
-                  <button>
-                    <Menu size={20} />
+                  <button
+                    className={`px-4 py-2 border ${savedJobs.includes(internships[selectedJob]._id) ? 'bg-blue-100 border-blue-600' : 'border-blue-600'} text-blue-600 rounded-md hover:bg-blue-50 whitespace-nowrap`}
+                    onClick={handleSaveJob}
+                  >
+                    {savedJobs.includes(internships[selectedJob]._id) ? 'Saved' : 'Save'}
                   </button>
                 </div>
-              </div>
 
-              <h2 className="text-2xl font-semibold mb-1">{internships[selectedJob].title}</h2>
-              <p className="text-gray-600 mb-2">{internships[selectedJob].location.split('(')[0]} · {internships[selectedJob].timePosted && timeAgo(internships[selectedJob].timePosted)} · Over 100 people clicked apply</p>
+                <div className="mb-6">
+                  <div className="bg-amber-50 p-3 rounded-md">
+                    <h3 className="text-gray-500 uppercase text-xs font-semibold mb-2">PREMIUM</h3>
+                    <h4 className="text-lg font-medium mb-3">Your AI-powered job assessment</h4>
 
-              <div className="flex space-x-2 mb-4">
-                {internships[selectedJob].isRemote && (
-                  <div className="flex items-center bg-green-100 text-green-800 px-3 py-1 rounded-full">
-                    <CheckCircle size={16} className="mr-1" />
-                    <span>Remote</span>
-                  </div>
-                )}
-                {internships[selectedJob].isFullTime && (
-                  <div className="flex items-center bg-green-100 text-green-800 px-3 py-1 rounded-full">
-                    <CheckCircle size={16} className="mr-1" />
-                    <span>Full-time</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex space-x-3 mb-6">
-                <button
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md flex items-center hover:bg-blue-700"
-                  onClick={handleApplyJob}
-                >
-                  Apply <ExternalLink size={16} className="ml-1" />
-                </button>
-                <button
-                  className={`px-4 py-2 border ${savedJobs.includes(internships[selectedJob]._id) ? 'bg-blue-100 border-blue-600' : 'border-blue-600'} text-blue-600 rounded-md hover:bg-blue-50`}
-                  onClick={handleSaveJob}
-                >
-                  {savedJobs.includes(internships[selectedJob]._id) ? 'Saved' : 'Save'}
-                </button>
-              </div>
-
-              <div className="mb-6">
-                <div className="bg-amber-50 p-3 rounded-md">
-                  <h3 className="text-gray-500 uppercase text-xs font-semibold mb-2">PREMIUM</h3>
-                  <h4 className="text-lg font-medium mb-3">Your AI-powered job assessment</h4>
-
-                  <div className="flex space-x-3 overflow-x-auto pb-2">
-                    <div className="flex-shrink-0 bg-white p-3 rounded-md border border-gray-200 w-48 cursor-pointer hover:border-amber-400">
-                      <div className="flex items-center mb-2">
-                        <Star className="text-amber-400 mr-1" size={16} />
-                        <span className="font-medium">Am I a good fit?</span>
+                    <div className="flex space-x-3 overflow-x-auto pb-2">
+                      <div className="flex-shrink-0 bg-white p-3 rounded-md border border-gray-200 w-48 cursor-pointer hover:border-amber-400">
+                        <div className="flex items-center mb-2">
+                          <Star className="text-amber-400 mr-1" size={16} />
+                          <span className="font-medium">Am I a good fit?</span>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="flex-shrink-0 bg-white p-3 rounded-md border border-gray-200 w-48 cursor-pointer hover:border-amber-400">
-                      <div className="flex items-center mb-2">
-                        <Star className="text-amber-400 mr-1" size={16} />
-                        <span className="font-medium">Tailor my resume</span>
+                      <div className="flex-shrink-0 bg-white p-3 rounded-md border border-gray-200 w-48 cursor-pointer hover:border-amber-400">
+                        <div className="flex items-center mb-2">
+                          <Star className="text-amber-400 mr-1" size={16} />
+                          <span className="font-medium">Tailor my resume</span>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="flex-shrink-0 bg-white p-3 rounded-md border border-gray-200 w-48 cursor-pointer hover:border-amber-400">
-                      <div className="flex items-center mb-2">
-                        <Star className="text-amber-400 mr-1" size={16} />
-                        <span className="font-medium">How can I best position myself?</span>
+                      <div className="flex-shrink-0 bg-white p-3 rounded-md border border-gray-200 w-48 cursor-pointer hover:border-amber-400">
+                        <div className="flex items-center mb-2">
+                          <Star className="text-amber-400 mr-1" size={16} />
+                          <span className="font-medium">How can I best position myself?</span>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="mb-6">
-                <h3 className="text-lg font-medium mb-2">About the job</h3>
-                <p className="text-gray-700 mb-4">{internships[selectedJob].description}</p>
+                <div className="mb-6">
+                  <h3 className="text-lg font-medium mb-2">About the job</h3>
+                  <p className="text-gray-700 mb-4">{internships[selectedJob].description}</p>
 
-                <h4 className="font-medium mb-2">Requirements:</h4>
-                <ul className="list-disc pl-5 mb-4">
-                  {internships[selectedJob].requirements.map((req, index) => (
-                    <li key={index} className="text-gray-700 mb-1">{req}</li>
-                  ))}
-                </ul>
+                  <h4 className="font-medium mb-2">Requirements:</h4>
+                  <ul className="list-disc pl-5 mb-4">
+                    {internships[selectedJob].requirements.map((req, index) => (
+                      <li key={index} className="text-gray-700 mb-1">{req}</li>
+                    ))}
+                  </ul>
 
-                <div className="flex flex-wrap gap-4 mb-4">
-                  <div className="bg-gray-100 p-3 rounded-md">
-                    <p className="text-sm text-gray-500">Salary</p>
-                    <p className="font-medium">{internships[selectedJob].salary}</p>
-                  </div>
-                  <div className="bg-gray-100 p-3 rounded-md">
-                    <p className="text-sm text-gray-500">Duration</p>
-                    <p className="font-medium">{internships[selectedJob].duration}</p>
+                  <div className="flex flex-wrap gap-4 mb-4">
+                    <div className="bg-gray-100 p-3 rounded-md">
+                      <p className="text-sm text-gray-500">Salary</p>
+                      <p className="font-medium">{internships[selectedJob].salary}</p>
+                    </div>
+                    <div className="bg-gray-100 p-3 rounded-md">
+                      <p className="text-sm text-gray-500">Duration</p>
+                      <p className="font-medium">{internships[selectedJob].duration}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div>
-                <h3 className="text-lg font-medium mb-3">People you can reach out to</h3>
+                <div>
+                  <h3 className="text-lg font-medium mb-3">People you can reach out to</h3>
 
-                <div className="flex items-start mb-4">
-                  <img
-                    src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                    alt="Sagnik Majumder"
-                    className="w-14 h-14 rounded-full mr-3"
-                  />
-                  <div className="flex-1">
-                    <div className="flex justify-between">
-                      <div>
-                        <h4 className="font-medium">Sagnik Majumder · 3rd</h4>
-                        <p className="text-sm">Programming Enthusiast || Full-Stack Developer || Tech Nerd</p>
-                        <p className="text-sm text-gray-500">Recently hired</p>
+                  <div className="flex items-start mb-4">
+                    <img
+                      src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
+                      alt="Sagnik Majumder"
+                      className="w-14 h-14 rounded-full mr-3"
+                    />
+                    <div className="flex-1">
+                      <div className="flex flex-col sm:flex-row sm:justify-between">
+                        <div>
+                          <h4 className="font-medium">Sagnik Majumder · 3rd</h4>
+                          <p className="text-sm">Programming Enthusiast || Full-Stack Developer || Tech Nerd</p>
+                          <p className="text-sm text-gray-500">Recently hired</p>
+                        </div>
+                        <button
+                          className="px-4 py-1 border border-gray-400 rounded-full text-gray-600 hover:bg-gray-50 mt-2 sm:mt-0"
+                          onClick={handleFollow}
+                        >
+                          Follow
+                        </button>
                       </div>
-                      <button
-                        className="px-4 py-1 border border-gray-400 rounded-full text-gray-600 hover:bg-gray-50"
-                        onClick={handleFollow}
-                      >
-                        Follow
-                      </button>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>}
+          )}
         </div>
       </div>
     </div>

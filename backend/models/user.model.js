@@ -20,6 +20,10 @@ const userSchema = new mongoose.Schema(
 			type: String,
 			default: "",
 		},
+		dream:{
+			type:String,
+			default:"Something Big"
+		},
 		otp:{type:String},
 		otpExpiry: { type: Date },
 		bannerImg: {

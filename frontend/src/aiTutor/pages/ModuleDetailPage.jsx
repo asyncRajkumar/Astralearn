@@ -45,9 +45,7 @@ const ModuleDetailPage = () => {
   }, [courseId]);
 
   // Lookups (SAFE after hooks)
-  console.log("course_content:", course && course.course_content, "moduleId:", moduleId);
   const module = course && (course.course_content || [])[parseInt(moduleId, 10) - 1];
-  console.log("Selected module:", module);
   const lessonIdx = parseInt(lessonId, 10) - 1;
   const lesson = (module && module.lessons && module.lessons[lessonIdx]) || null;
 
@@ -66,24 +64,18 @@ const ModuleDetailPage = () => {
     } else if (lesson && lesson.content) {
       setDynamicContent(lesson.content);
     }
-    // eslint-disable-next-line
-  }, [lesson && lesson.title, module && module.section_title, course && course.title]);
+  }, [lesson, module, course]);
 
   // Fetch module conclusion for Simplify tab
   useEffect(() => {
     if (module && course) {
       setConclusionLoading(true);
-      const payload = {
+      axiosInstance.post("/ai-tutor/generate-conclusion", {
         moduleTitle: module.section_title,
         lessons: module.lessons.map(l => l.title),
         courseTitle: course.title,
-      };
-      console.log("Sending to /ai-tutor/generate-conclusion:", payload);
-      axiosInstance.post("/ai-tutor/generate-conclusion", payload)
-        .then(res => {
-          console.log("Conclusion response:", res.data);
-          setModuleConclusion(res.data.conclusion);
-        })
+      })
+        .then(res => setModuleConclusion(res.data.conclusion))
         .catch(() => setModuleConclusion("Could not generate a conclusion for this module."))
         .finally(() => setConclusionLoading(false));
     }
@@ -122,10 +114,10 @@ const ModuleDetailPage = () => {
   }, [activeTab, lesson, module, course]);
 
   // CONDITIONAL RETURNS (AFTER HOOKS)
-  if (loading) return <div className="p-8 text-center text-gray-500">Loading module...</div>;
-  if (error || !course) return <div className="p-8 text-center text-red-500">{error || "Module not found."}</div>;
-  if (!module) return <div className="p-8 text-center text-gray-500">No module found for this course.</div>;
-  if (!lesson) return <div className="p-8 text-center text-gray-500">No lesson found for this module.</div>;
+  if (loading) return <div className="p-4 md:p-8 text-center text-gray-500">Loading module...</div>;
+  if (error || !course) return <div className="p-4 md:p-8 text-center text-red-500">{error || "Module not found."}</div>;
+  if (!module) return <div className="p-4 md:p-8 text-center text-gray-500">No module found for this course.</div>;
+  if (!lesson) return <div className="p-4 md:p-8 text-center text-gray-500">No lesson found for this module.</div>;
 
   // Helper to check if current lesson is completed
   const isLessonCompleted = () => {
@@ -166,17 +158,20 @@ const ModuleDetailPage = () => {
 
   return (
     <div className="w-full bg-white">
+      {/* Header */}
       <div className="border-b border-gray-200 p-4">
-        <h1 className="text-xl font-bold">
+        <h1 className="text-lg md:text-xl font-bold">
           {lesson.title}
         </h1>
       </div>
-      <div className="border-b border-gray-200">
-        <div className="flex">
+
+      {/* Tabs */}
+      <div className="border-b border-gray-200 overflow-x-auto">
+        <div className="flex min-w-max">
           {TABS.map(tab => (
             <button
               key={tab}
-              className={`px-6 py-3 text-sm font-medium ${
+              className={`px-4 py-3 text-xs sm:text-sm font-medium ${
                 activeTab === tab
                   ? "border-b-2 border-blue-600 text-blue-600"
                   : "text-gray-500 hover:text-gray-700"
@@ -188,15 +183,16 @@ const ModuleDetailPage = () => {
           ))}
         </div>
       </div>
-      <div className="flex">
+
+      {/* Main Content */}
+      <div className="flex flex-col lg:flex-row">
         {/* Lesson content */}
-        <div className="flex-1 p-6">
+        <div className="flex-1 p-4 md:p-6">
           {activeTab === "Content" && (
             <div>
-              {/* Only Lesson content (existing) */}
-              <div className="mb-8">
+              <div className="mb-6 md:mb-8">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-bold mb-2">
+                  <h3 className="text-md md:text-lg font-bold mb-2">
                     {lesson.title}
                   </h3>
                 </div>
@@ -212,6 +208,7 @@ const ModuleDetailPage = () => {
               </div>
             </div>
           )}
+
           {activeTab === "Simplify" && (
             <div className="text-gray-700">
               {conclusionLoading ? (
@@ -219,11 +216,12 @@ const ModuleDetailPage = () => {
               ) : (
                 <div>
                   <h4 className="font-semibold mb-2">Module Conclusion</h4>
-                  <p>{moduleConclusion}</p>
+                  <ReactMarkdown>{moduleConclusion}</ReactMarkdown>
                 </div>
               )}
             </div>
           )}
+
           {activeTab === "Quiz" && (
             <div className="text-gray-700">
               {quizLoading ? (
@@ -231,18 +229,17 @@ const ModuleDetailPage = () => {
               ) : quizError ? (
                 <span>{quizError}</span>
               ) : quizQuestions.length > 0 ? (
-                <div>
+                <div className="space-y-4">
                   {quizQuestions.map((q, idx) => (
-                    <div key={idx} className="mb-6">
+                    <div key={idx} className="mb-4 p-3 bg-gray-50 rounded-lg">
                       <div className="font-semibold mb-2">{idx + 1}. {q.question}</div>
-                      <ul>
+                      <ul className="space-y-1">
                         {q.options.map((opt, i) => (
                           <li key={i}>
                             {String.fromCharCode(65 + i)}. {opt}
                           </li>
                         ))}
                       </ul>
-                      {/* Optionally show the answer */}
                       <button
                         onClick={() => handleShowAnswer(idx)}
                         className="mt-2 text-blue-600 hover:underline text-sm focus:outline-none"
@@ -260,6 +257,7 @@ const ModuleDetailPage = () => {
               )}
             </div>
           )}
+
           {activeTab === "Example" && (
             <div className="text-gray-700">
               {exampleLoading ? (
@@ -274,10 +272,11 @@ const ModuleDetailPage = () => {
             </div>
           )}
         </div>
+
         {/* Sidebar: Mark as Complete */}
-        <div className="w-64 p-6 border-l border-gray-100">
+        <div className="lg:w-64 w-full p-4 md:p-6 border-t lg:border-t-0 lg:border-l border-gray-100">
           <button
-            className={`px-4 py-2 rounded-md flex items-center gap-2 ${
+            className={`w-full px-4 py-2 rounded-md flex items-center justify-center gap-2 ${
               isLessonCompleted()
                 ? "bg-green-500 text-white"
                 : "bg-blue-600 text-white hover:bg-blue-700"
@@ -298,17 +297,26 @@ const ModuleDetailPage = () => {
           </button>
         </div>
       </div>
+
       {/* Navigation between lessons */}
-      <div className="flex justify-between mt-8">
+      <div className="flex justify-between p-4 md:p-6 gap-4">
         <Link
           to={lessonIdx > 0 ? `/aitutor/course/${courseId}/module/${moduleId}/lesson/${lessonIdx}` : '#'}
-          className={`px-4 py-2 rounded-md ${lessonIdx > 0 ? 'bg-gray-200 hover:bg-gray-300' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
+          className={`px-4 py-2 rounded-md flex-1 text-center ${
+            lessonIdx > 0 
+              ? 'bg-gray-200 hover:bg-gray-300' 
+              : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+          }`}
         >
           Previous Lesson
         </Link>
         <Link
           to={lessonIdx < (module.lessons.length - 1) ? `/aitutor/course/${courseId}/module/${moduleId}/lesson/${lessonIdx + 2}` : '#'}
-          className={`px-4 py-2 rounded-md ${lessonIdx < (module.lessons.length - 1) ? 'bg-gray-200 hover:bg-gray-300' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
+          className={`px-4 py-2 rounded-md flex-1 text-center ${
+            lessonIdx < (module.lessons.length - 1) 
+              ? 'bg-gray-200 hover:bg-gray-300' 
+              : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+          }`}
         >
           Next Lesson
         </Link>

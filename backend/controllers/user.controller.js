@@ -26,11 +26,11 @@ export const getPublicProfile = async (req, res) => {
 	try {
 		const user = await User.findOne({ username: req.params.username }).select("-password")
 			.populate('connections');
-			// .populate('education')
-			// .populate('certificate')
-			// .populate('experience')
-			// .populate('skills')
-			// .populate('courses')
+		// .populate('education')
+		// .populate('certificate')
+		// .populate('experience')
+		// .populate('skills')
+		// .populate('courses')
 
 		if (!user) {
 			return res.status(404).json({ message: "User not found" });
@@ -99,6 +99,7 @@ export const updateProfileInfo = async (req, res) => {
 	try {
 		const allowedFields = [
 			"name",
+			"dream",
 			"headline",
 			"about",
 			"location",
@@ -109,10 +110,10 @@ export const updateProfileInfo = async (req, res) => {
 
 		console.log("req.data :", req.body)
 
-		const { name, headline, about, location, phone, bio, universityName } = req.body;
+		const { name, dream, headline, about, location, phone, bio, universityName } = req.body;
 
 
-		const user = await User.findByIdAndUpdate(req.user._id, { $set: { name, headline, about, location, phone, bio, universityName } }, { new: true }).select(
+		const user = await User.findByIdAndUpdate(req.user._id, { $set: { name, dream, headline, about, location, phone, bio, universityName } }, { new: true }).select(
 			"-password"
 		);
 

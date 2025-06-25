@@ -74,7 +74,7 @@ app.use("/api/v1/progress", progressRoutes);
 
 app.use(express.static(path.join(__dirname, "frontend", "dist")));
 
-app.get("*", (req, res) => {
+app.get("http://localhost:5173", (req, res) => {
     res.sendFile(path.resolve(_dirname, "frontend", "dist", "index.html"));
 });
 

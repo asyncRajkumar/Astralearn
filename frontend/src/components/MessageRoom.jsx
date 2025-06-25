@@ -21,11 +21,19 @@ const MessageRoom = () => {
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [activeMessageOptions, setActiveMessageOptions] = useState(null);
   const { data: authUser } = useQuery({ queryKey: ["authUser"] });
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
   const msgRef = useRef();
   const [editingMessage, setEditingMessage] = useState(null);
 
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
 
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     socket.connect();
@@ -49,14 +57,10 @@ const MessageRoom = () => {
   }, [activeMessages]);
 
   useEffect(() => {
-    if (selectedUser) {
-      scrollToBottom();
-      // Hide sidebar on mobile when a chat is selected
-      if (window.innerWidth < 768) {
-        setShowSidebar(false);
-      }
+    if (selectedUser && isMobile) {
+      setShowSidebar(false);
     }
-  }, [selectedUser]);
+  }, [selectedUser, isMobile]);
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
@@ -195,49 +199,41 @@ const MessageRoom = () => {
     }
   }, [activeChat]);
 
-  // Helper function to check if a user is online
   const isUserOnline = (userId) => {
     return onlineUsers.some(user => user.userId === userId);
   };
 
-  // Helper to format date
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
   const getDayLabel = (timestamp) => {
-    if (!timestamp) return "Today"; // Default fallback
+    if (!timestamp) return "Today";
 
     const messageDate = new Date(timestamp);
     const today = new Date();
 
-    // Reset hours to compare just the dates
     const messageDay = new Date(messageDate.getFullYear(), messageDate.getMonth(), messageDate.getDate());
     const todayDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const yesterdayDay = new Date(todayDay);
     yesterdayDay.setDate(yesterdayDay.getDate() - 1);
 
-    // Compare dates
     if (messageDay.getTime() === todayDay.getTime()) {
       return "Today";
     } else if (messageDay.getTime() === yesterdayDay.getTime()) {
       return "Yesterday";
     } else {
-      // For other dates, format as needed
       const options = { weekday: 'long', month: 'long', day: 'numeric' };
       return messageDate.toLocaleDateString('en-US', options);
     }
   };
 
-
-  // Group messages by date
   const groupMessagesByDate = (messages) => {
     if (!messages || messages.length === 0) return {};
 
     const groups = {};
     messages.forEach(msg => {
-      // const dayLabel = getDayLabel(msg.timestamp);
       const dayLabel = getDayLabel(msg.createdAt);
       if (!groups[dayLabel]) {
         groups[dayLabel] = [];
@@ -250,15 +246,12 @@ const MessageRoom = () => {
 
   const groupedMessages = groupMessagesByDate(activeMessages || []);
 
+  const handleEditMessage = (message) => {
+    setEditingMessage(message);
+    setMessage(message.content);
+    setActiveMessageOptions(null);
+  };
 
-    // Handle editing message
-    const handleEditMessage = (message) => {
-      setEditingMessage(message);
-      setMessage(message.content);
-      setActiveMessageOptions(null);
-    };
-
-  // Close options menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (msgRef.current && !msgRef.current.contains(event.target)) {
@@ -278,16 +271,18 @@ const MessageRoom = () => {
         <NewGroup connections={connections} setOpenNewGroupSelector={setOpenNewGroupSelector} />
       )}
       <div className="h-full w-full">
-
-
         <div>
           {/* Header */}
-          <div className="border-b border-gray-200 p-4 flex items-center justify-between">
-            <div className='flex items-center gap-2'>
+          <div className="border-b border-gray-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className='flex items-center gap-2 w-full sm:w-auto'>
               <h2 className="text-xl font-semibold text-gray-800">Messaging</h2>
-              <div className="p-2 rounded-md bg-gray-200 flex items-center gap-2">
+              <div className="p-2 rounded-md bg-gray-200 flex items-center gap-2 flex-1 sm:flex-none">
                 <Search className="h-5 w-5 text-gray-500" />
-                <input type='text' placeholder='Search messages' className='border-none outline-none bg-gray-200' />
+                <input 
+                  type='text' 
+                  placeholder='Search messages' 
+                  className='border-none outline-none bg-gray-200 w-full sm:w-48' 
+                />
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -305,38 +300,34 @@ const MessageRoom = () => {
           </div>
 
           {/* Filter tabs */}
-          <div className="flex border-b border-gray-200 gap-4 p-2 sm:gap-5">
+          <div className="flex border-b border-gray-200 gap-2 p-2 overflow-x-auto">
             <button
-              className={`flex py-1 text-center border border-gray-300 rounded-3xl px-3 ${filterType === 'Focused' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
+              className={`flex py-1 text-center border border-gray-300 rounded-3xl px-3 whitespace-nowrap ${filterType === 'Focused' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
               onClick={() => setFilterType('Focused')}
             >
-              <span>
-                Focused
-              </span>
-              <ChevronDown />
+              <span>Focused</span>
+              <ChevronDown className="ml-1" />
             </button>
             <button
-              className={`py-1 text-center border border-gray-300 rounded-3xl px-3 ${filterType === 'Unread' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
+              className={`py-1 text-center border border-gray-300 rounded-3xl px-3 whitespace-nowrap ${filterType === 'Unread' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
               onClick={() => setFilterType('Unread')}
             >
               Unread
             </button>
             <button
-              className={`py-1 text-center border border-gray-300 rounded-3xl px-3 ${filterType === 'My Connections' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
+              className={`py-1 text-center border border-gray-300 rounded-3xl px-3 whitespace-nowrap ${filterType === 'My Connections' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
               onClick={() => setFilterType('My Connections')}
             >
               My Connections
             </button>
-
             <button
-              className={`py-1 text-center border border-gray-300 rounded-3xl px-3 ${filterType === 'InMail' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
+              className={`py-1 text-center border border-gray-300 rounded-3xl px-3 whitespace-nowrap ${filterType === 'InMail' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
               onClick={() => setFilterType('InMail')}
             >
               InMail
             </button>
-
             <button
-              className={`py-1 text-center border border-gray-300 rounded-3xl px-3 ${filterType === 'Starred' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
+              className={`py-1 text-center border border-gray-300 rounded-3xl px-3 whitespace-nowrap ${filterType === 'Starred' ? 'bg-green-600 font-medium border-green-600 text-white' : 'text-gray-700'}`}
               onClick={() => setFilterType('Starred')}
             >
               Starred
@@ -344,19 +335,16 @@ const MessageRoom = () => {
           </div>
         </div>
 
-
-        <div className="flex h-full overflow-hidden bg-white">
+        <div className="flex h-[calc(100vh-120px)] sm:h-[calc(100vh-112px)] overflow-hidden bg-white">
           {/* Sidebar */}
-          <div className={`${showSidebar ? 'flex' : 'hidden'} md:flex flex-col w-full md:w-96 flex-shrink-0 border-r border-gray-200`}>
-
-
+          <div className={`${showSidebar ? 'flex' : 'hidden'} md:flex flex-col w-full md:w-80 lg:w-96 flex-shrink-0 border-r border-gray-200`}>
             <div className="flex-1 overflow-y-auto">
               {/* Connections and chats list */}
               {connections?.map((connection) => (
                 <div
                   key={connection._id}
                   onClick={() => handleStartChat(connection)}
-                  className={`flex items-center gap-3 border-b border-gray-100 p-4 hover:bg-blue-50 cursor-pointer relative
+                  className={`flex items-center gap-3 border-b border-gray-100 p-3 hover:bg-blue-50 cursor-pointer relative
                     ${selectedUser?._id === connection._id ? 'bg-blue-50' : ''}`}
                 >
                   <div className="relative">
@@ -364,30 +352,30 @@ const MessageRoom = () => {
                       <img
                         src={connection.profilePicture}
                         alt={connection.name}
-                        className="h-12 w-12 rounded-full object-cover"
+                        className="h-10 w-10 sm:h-12 sm:w-12 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-200">
-                        <User className="h-6 w-6 text-gray-500" />
+                      <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gray-200">
+                        <User className="h-5 w-5 sm:h-6 sm:w-6 text-gray-500" />
                       </div>
                     )}
                     {isUserOnline(connection._id) && (
-                      <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 ring-2 ring-white" />
+                      <div className="absolute bottom-0 right-0 h-2 w-2 sm:h-3 sm:w-3 rounded-full bg-green-500 ring-2 ring-white" />
                     )}
                   </div>
                   <div className="flex-1 overflow-hidden pr-4">
                     <div className="flex justify-between">
-                      <h3 className="font-medium text-gray-900">{connection.name}</h3>
+                      <h3 className="font-medium text-gray-900 text-sm sm:text-base">{connection.name}</h3>
                       <span className="text-xs text-gray-500">{formatDate(connection.lastMessageTime || new Date())}</span>
                     </div>
                     <div className="flex">
-                      <p className="truncate text-sm text-gray-500 flex-1">
+                      <p className="truncate text-xs sm:text-sm text-gray-500 flex-1">
                         {connection.lastMessage || (isUserOnline(connection._id) ? 'Online' : 'Offline')}
                       </p>
                     </div>
                   </div>
-                  <div className="absolute right-2 top-4">
-                    <Star className="h-5 w-5 text-gray-300 hover:text-yellow-500" />
+                  <div className="absolute right-2 top-3 sm:top-4">
+                    <Star className="h-4 w-4 sm:h-5 sm:w-5 text-gray-300 hover:text-yellow-500" />
                   </div>
                 </div>
               ))}
@@ -397,20 +385,20 @@ const MessageRoom = () => {
                 <div
                   key={group._id}
                   onClick={() => handleStartGroupChat(group)}
-                  className={`flex items-center gap-3 border-b border-gray-100 p-4 hover:bg-blue-50 cursor-pointer
+                  className={`flex items-center gap-3 border-b border-gray-100 p-3 hover:bg-blue-50 cursor-pointer
                     ${selectedUser?._id === group._id ? 'bg-blue-50' : ''}`}
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-gray-500">
+                  <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gray-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 sm:w-6 sm:h-6 text-gray-500">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
                     </svg>
                   </div>
                   <div className="flex-1 overflow-hidden">
                     <div className="flex justify-between">
-                      <h3 className="font-medium text-gray-900">{group.chatName}</h3>
+                      <h3 className="font-medium text-gray-900 text-sm sm:text-base">{group.chatName}</h3>
                       <span className="text-xs text-gray-500">{formatDate(group.updatedAt || new Date())}</span>
                     </div>
-                    <p className="truncate text-sm text-gray-500">{group?.latestMessage[0]?.content?.slice(0,12) || 'No messages yet'}</p>
+                    <p className="truncate text-xs sm:text-sm text-gray-500">{group?.latestMessage[0]?.content?.slice(0,12) || 'No messages yet'}</p>
                   </div>
                 </div>
               ))}
@@ -421,48 +409,9 @@ const MessageRoom = () => {
           <div className={`${!showSidebar ? 'flex' : 'hidden'} md:flex flex-col flex-1`}>
             {/* Chat header */}
             {selectedUser ? (
-              <div className="flex items-center justify-between border-b border-gray-200 p-4">
-                <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between border-b border-gray-200 p-3 sm:p-4">
+                <div className="flex items-center gap-2 sm:gap-3">
                   {/* Mobile back button */}
-                  <button
-                    onClick={() => setShowSidebar(true)}
-                    className="md:hidden p-1 hover:bg-gray-100 rounded-full"
-                  ><ArrowLeft className="h-5 w-5" />
-                  </button>
-
-                  {selectedUser.profilePicture ? (
-                    <img
-                      src={selectedUser.profilePicture}
-                      alt={selectedUser.name}
-                      className="h-10 w-10 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-200">
-                      <User className="h-6 w-6 text-gray-500" />
-                    </div>
-                  )}
-
-                  <div>
-                    <h2 className="font-semibold text-gray-900">{selectedUser.name}</h2>
-                    <p className="text-sm text-gray-500">{isUserOnline(selectedUser._id) ? 'Online' : 'Offline'}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button className="p-2 rounded-full hover:bg-gray-100">
-                    <MoreHorizontal className="h-5 w-5 text-gray-500" />
-                  </button>
-                  <button className="p-2 rounded-full hover:bg-gray-100">
-                    <Video className="h-5 w-5 text-gray-500" />
-                  </button>
-                  <button className="p-2 rounded-full hover:bg-gray-100">
-                    <Star className="h-5 w-5 text-gray-500" />
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between border-b border-gray-200 p-4">
-                <div className="flex items-center gap-3">
                   <button
                     onClick={() => setShowSidebar(true)}
                     className="md:hidden p-1 hover:bg-gray-100 rounded-full"
@@ -470,20 +419,58 @@ const MessageRoom = () => {
                     <ArrowLeft className="h-5 w-5" />
                   </button>
 
-                  <h2 className="font-semibold text-gray-900">Select a conversation</h2>
+                  {selectedUser.profilePicture ? (
+                    <img
+                      src={selectedUser.profilePicture}
+                      alt={selectedUser.name}
+                      className="h-8 w-8 sm:h-10 sm:w-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-gray-200">
+                      <User className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
+                    </div>
+                  )}
+
+                  <div>
+                    <h2 className="font-semibold text-gray-900 text-sm sm:text-base">{selectedUser.name}</h2>
+                    <p className="text-xs sm:text-sm text-gray-500">{isUserOnline(selectedUser._id) ? 'Online' : 'Offline'}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <button className="p-1 sm:p-2 rounded-full hover:bg-gray-100">
+                    <MoreHorizontal className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
+                  </button>
+                  <button className="p-1 sm:p-2 rounded-full hover:bg-gray-100">
+                    <Video className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
+                  </button>
+                  <button className="p-1 sm:p-2 rounded-full hover:bg-gray-100">
+                    <Star className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between border-b border-gray-200 p-3 sm:p-4">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <button
+                    onClick={() => setShowSidebar(true)}
+                    className="md:hidden p-1 hover:bg-gray-100 rounded-full"
+                  >
+                    <ArrowLeft className="h-5 w-5" />
+                  </button>
+                  <h2 className="font-semibold text-gray-900 text-sm sm:text-base">Select a conversation</h2>
                 </div>
               </div>
             )}
 
-
-            {/* Messages - updated to group by date */}
-            <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-4 bg-gray-50">
+            {/* Messages */}
+            <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-3 sm:p-4 bg-gray-50">
               {selectedUser ? (
                 <>
                   {Object.keys(groupedMessages).map(dayLabel => (
                     <div key={dayLabel}>
                       {/* Day label */}
-                      <div className="text-center mb-4">
+                      <div className="text-center mb-3 sm:mb-4">
                         <span className="inline-block px-2 py-1 text-xs font-medium text-gray-500 bg-gray-100 rounded">
                           {dayLabel}
                         </span>
@@ -493,10 +480,10 @@ const MessageRoom = () => {
                       {groupedMessages[dayLabel].map((msg) => (
                         <div
                           key={msg._id}
-                          className={`mb-4 group flex ${msg.sender === authUser?._id ? 'justify-end' : 'justify-start'}`}
+                          className={`mb-3 sm:mb-4 group flex ${msg.sender === authUser?._id ? 'justify-end' : 'justify-start'}`}
                         >
                           {msg.sender !== authUser?._id && (
-                            <div className="h-8 w-8 rounded-full overflow-hidden flex-shrink-0 mr-2">
+                            <div className="h-6 w-6 sm:h-8 sm:w-8 rounded-full overflow-hidden flex-shrink-0 mr-2">
                               {selectedUser.profilePicture ? (
                                 <img
                                   src={selectedUser.profilePicture}
@@ -505,41 +492,41 @@ const MessageRoom = () => {
                                 />
                               ) : (
                                 <div className="flex h-full w-full items-center justify-center bg-gray-200">
-                                  <User className="h-4 w-4 text-gray-500" />
+                                  <User className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
                                 </div>
                               )}
                             </div>
                           )}
 
                           <div
-                            className={`relative max-w-[85%] md:max-w-[70%] rounded-lg px-4 py-2 ${msg.sender === authUser?._id
+                            className={`relative max-w-[85%] md:max-w-[70%] rounded-lg px-3 py-1 sm:px-4 sm:py-2 ${msg.sender === authUser?._id
                               ? 'bg-blue-500 text-white rounded-tr-none pr-6'
                               : 'bg-white text-gray-900 rounded-tl-none pr-6 border border-gray-200'
                               }`}
                           >
-                            <p>{msg.content}</p>
+                            <p className="text-sm sm:text-base">{msg.content}</p>
                             <span className={`text-xs mt-1 ${msg.sender === authUser?._id ? 'text-blue-100' : 'text-gray-400'
                               }`}>
                               {msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '9:46 PM'}
                             </span>
-                         {msg.sender === authUser?._id && <div className='absolute top-2 right-0' onClick={() => setActiveMessageOptions(activeMessageOptions === msg._id ? null : msg._id)}>
-                              <MoreVertical className='text-red-800 opacity-20 group-hover:opacity-100 cursor-pointer' />
+                            {msg.sender === authUser?._id && <div className='absolute top-1 right-0 sm:top-2' onClick={() => setActiveMessageOptions(activeMessageOptions === msg._id ? null : msg._id)}>
+                              <MoreVertical className='text-red-800 opacity-20 group-hover:opacity-100 cursor-pointer h-4 w-4 sm:h-5 sm:w-5' />
                             </div>}
 
                             {
                               activeMessageOptions === msg._id && (
-                                <div  ref={msgRef} className='absolute z-30 top-0 right-0 bg-white p-2 border rounded-md border-gray-200 shadow-lg'>
+                                <div ref={msgRef} className='absolute z-30 top-0 right-0 bg-white p-1 sm:p-2 border rounded-md border-gray-200 shadow-lg'>
                                   <button
                                     onClick={() => handleEditMessage(msg)}
-                                    className="w-full flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                    className="w-full flex items-center px-2 py-1 sm:px-3 sm:py-2 text-xs sm:text-sm text-gray-700 hover:bg-gray-100"
                                   >
-                                    <Edit className="h-4 w-4 mr-2" /> Edit
+                                    <Edit className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" /> Edit
                                   </button>
                                   <button
                                     onClick={() => handleDeleteMessage(msg._id)}
-                                    className="w-full flex items-center px-3 py-2 text-sm text-red-600 hover:bg-gray-100"
+                                    className="w-full flex items-center px-2 py-1 sm:px-3 sm:py-2 text-xs sm:text-sm text-red-600 hover:bg-gray-100"
                                   >
-                                    <Trash className="h-4 w-4 mr-2" /> Delete
+                                    <Trash className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" /> Delete
                                   </button>
                                 </div>
                               )
@@ -552,7 +539,7 @@ const MessageRoom = () => {
                   <div ref={messagesEndRef} />
                 </>
               ) : (
-                <div className="flex h-full items-center justify-center text-gray-500">
+                <div className="flex h-full items-center justify-center text-gray-500 text-sm sm:text-base">
                   Select a conversation to start messaging
                 </div>
               )}
@@ -560,14 +547,14 @@ const MessageRoom = () => {
 
             {/* Message input */}
             {selectedUser && (
-              <div className="border-t border-gray-200 p-4 bg-white">
-                <form onSubmit={handleSendMessage} className="flex items-end gap-2">
-                  <div className="flex items-center gap-2">
-                    <button type="button" className="p-2 rounded-full hover:bg-gray-100 text-gray-500">
-                      <Image className="h-5 w-5" />
+              <div className="border-t border-gray-200 p-3 sm:p-4 bg-white">
+                <form onSubmit={handleSendMessage} className="flex items-end gap-1 sm:gap-2">
+                  <div className="flex items-center gap-1 sm:gap-2">
+                    <button type="button" className="p-1 sm:p-2 rounded-full hover:bg-gray-100 text-gray-500">
+                      <Image className="h-4 w-4 sm:h-5 sm:w-5" />
                     </button>
-                    <button type="button" className="p-2 rounded-full hover:bg-gray-100 text-gray-500">
-                      <Paperclip className="h-5 w-5" />
+                    <button type="button" className="p-1 sm:p-2 rounded-full hover:bg-gray-100 text-gray-500">
+                      <Paperclip className="h-4 w-4 sm:h-5 sm:w-5" />
                     </button>
                   </div>
 
@@ -576,17 +563,17 @@ const MessageRoom = () => {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Write a message..."
-                      className="w-full px-4 py-3 focus:outline-none resize-none"
+                      className="w-full px-3 py-2 sm:px-4 sm:py-3 focus:outline-none resize-none text-sm sm:text-base"
                       rows={1}
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="p-3 rounded-full bg-blue-600 text-white hover:bg-blue-700"
+                    className="p-2 sm:p-3 rounded-full bg-blue-600 text-white hover:bg-blue-700"
                     disabled={!message.trim()}
                   >
-                    <Send className="h-5 w-5" />
+                    <Send className="h-4 w-4 sm:h-5 sm:w-5" />
                   </button>
                 </form>
               </div>
@@ -599,4 +586,3 @@ const MessageRoom = () => {
 };
 
 export default MessageRoom;
-

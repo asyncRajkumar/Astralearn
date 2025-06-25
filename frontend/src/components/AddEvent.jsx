@@ -93,7 +93,7 @@ const AddEvent = ({onClose,addNewEvent,eventData, setEventData,eventStatus}) => 
     }
     try {
       setWorking(true);
-      const res=await axios.post(`http://localhost:5000/api/v1/events/${eventStatus}`,eventData,{withCredentials:true});
+      const res=await axios.post(`http://localhost:5001/api/v1/events/${eventStatus}`,eventData,{withCredentials:true});
       if(res){    
         addNewEvent(res.data.event);
         toast.success(res.data.message);
