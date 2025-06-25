@@ -2,34 +2,83 @@ import html2canvas from 'html2canvas-pro';
 import { jsPDF } from 'jspdf';
 import { Award, Download } from 'lucide-react';
 import { useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
 function Certificate() {
   const location = useLocation();
+  const navigate = useNavigate();
   const certificateRef = useRef(null);
-  
-  // Destructure both results and preferences from location state
-  const { results, preferences } = location.state || {
-    results: {
-      percentage: 85,
-      feedback: "Excellent understanding of concepts",
-      skillArea: "General Skills",
-      testType: "Assessment",
-    },
-    preferences: {
-      skillInterest: "General Skills",
-      testType: "Assessment"
-    }
-  };
-
-  // Prioritize using the exact skill that was typed in the form
-  const skillArea = preferences?.skillInterest || results.skillArea || "General Skills";
-  const testType = results.testType || preferences?.testType || "Assessment";
-
-  // Get the authenticated user's data
   const { data: authUser } = useQuery({ queryKey: ["authUser"] });
 
+  // Always get test results from sessionStorage for fallback list
+  const SESSION_KEY = 'aiskill_session_testResults';
+  let testResults = [];
+  try {
+    testResults = JSON.parse(sessionStorage.getItem(SESSION_KEY)) || [];
+  } catch {
+    testResults = [];
+  }
+
+  // Destructure both results and preferences from location state
+  const { results, preferences } = location.state || {};
+
+  // If missing, show all certificates taken in this session (like Assessment History)
+  if (!results || typeof results.percentage === 'undefined' || !results.skillArea) {
+    if (!testResults || testResults.length === 0) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-screen">
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+            <strong className="font-bold">No certificates found!</strong>
+            <span className="block sm:inline ml-2">Take a skill test to earn a certificate.</span>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-12">
+        <h2 className="text-2xl font-bold mb-6">Your Certificates</h2>
+        <div className="space-y-6">
+          {testResults.map((assessment, index) => (
+            <div key={index} className="border border-gray-200 rounded-lg p-6 flex flex-col md:flex-row md:items-center md:justify-between">
+              <div>
+                <div className="text-sm text-gray-500 mb-1">{assessment.date || assessment.createdAt || 'N/A'}</div>
+                <div className="font-semibold mb-2">Score: {assessment.score ?? assessment.percentage ?? 'N/A'}%</div>
+                <div className="text-lg font-bold text-indigo-700">{assessment.skill || 'General Skills'}</div>
+              </div>
+              <button
+                className="mt-4 md:mt-0 px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors text-sm"
+                onClick={() => {
+                  navigate('/aiskill/certificate', {
+                    state: {
+                      results: {
+                        percentage: assessment.score ?? assessment.percentage ?? 0,
+                        feedback: `Certificate for ${assessment.skill || 'General Skills'}`,
+                        skillArea: assessment.skill || 'General Skills',
+                        testType: 'Assessment',
+                      },
+                      preferences: {
+                        skillInterest: assessment.skill || 'General Skills',
+                        testType: 'Assessment',
+                      }
+                    }
+                  });
+                }}
+              >
+                View Certificate
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Prioritize using the exact skill that was typed in the form
+  const skillArea = preferences?.skillInterest || results.skillArea;
+  const testType = results.testType || preferences?.testType || "Assessment";
+
+  
   const downloadCertificate = async () => {
     try {
       const certificate = certificateRef.current;

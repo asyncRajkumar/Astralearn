@@ -24,8 +24,10 @@ function Progress() {
   // Hours spent: 1 hour for first test, +0.5 for each additional test
   const hoursSpent = certificates > 0 ? (1 + (certificates - 1) * 0.5) : 0;
   const skillsMastered = new Set(testResults.map(t => t.skill)).size;
-  // Use latest test score as overallProgress, or 0 if none
-  const overallProgress = testResults.length > 0 ? testResults[testResults.length - 1].score : 0;
+  // Use average score as overallProgress, or 0 if none
+  const overallProgress = testResults.length > 0
+    ? Math.round(testResults.reduce((sum, t) => sum + (t.score ?? t.percentage ?? 0), 0) / testResults.length)
+    : 0;
   const assessments = testResults;
 
   // Show empty/default state if no session tests
