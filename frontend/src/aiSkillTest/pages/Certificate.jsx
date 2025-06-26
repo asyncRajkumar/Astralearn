@@ -100,6 +100,13 @@ function Certificate() {
   
       const imgData = canvas.toDataURL('image/png');
 
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+      const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'px',
+        format: [imgWidth, imgHeight],
+      });
       pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
       pdf.save(`AstraLearn-${skillArea}-Certificate.pdf`);
     } catch (error) {
