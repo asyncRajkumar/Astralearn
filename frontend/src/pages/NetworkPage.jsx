@@ -68,7 +68,7 @@ const NetworkPage = () => {
 							<h2 className='text-xl font-semibold mb-4'>Other Users</h2>
 							<div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
 								{onlineConnection?.data?.users.map((connection) => (
-									<UserCard key={connection._id} user={connection} isConnection={true} />
+									<UserCard key={connection._id} user={connection} isConnection={false} />
 								))}
 								
 							</div>

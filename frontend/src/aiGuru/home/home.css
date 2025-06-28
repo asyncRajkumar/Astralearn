@@ -379,3 +379,24 @@ border-bottom-right-radius:0 ;
 	}
 }
 
+.chat-history {
+    overflow-y: auto;
+    height: calc(100% - 150px);
+    padding: 20px;
+}
+
+.message-text {
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    max-width: 80%;
+}
+
+.ai-response {
+    width: 100%;
+}
+
+.timestamp {
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 5px;
+}
