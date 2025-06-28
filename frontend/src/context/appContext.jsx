@@ -10,6 +10,8 @@ const ContextProvider = (props) => {
   const [showResults, setShowResults] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resultData, setResultData] = useState("");
+  // New: full chat history as array of {role, parts}
+  const [chatHistory, setChatHistory] = useState([]);
 
   const delayParams = (index, nextWord) => {
     setTimeout(function() {
@@ -23,14 +25,25 @@ const ContextProvider = (props) => {
     setLoading(true);
     setShowResults(true);
     let response;
-    if (prompt !== undefined) {
-      response = await runChat(prompt);
-      setRecentPrompt(prompt)
-    } else {
-      setPrevPrompts(prev => [...prev, input]);
-      setRecentPrompt(input);
-      response = await runChat(input);
-    }
+    let userPrompt = prompt !== undefined ? prompt : input;
+
+    // Update chat history with user message
+    const newHistory = [
+      ...chatHistory,
+      { role: 'user', parts: [{ text: userPrompt }] }
+    ];
+    setChatHistory(newHistory);
+    setRecentPrompt(userPrompt);
+    if (prompt === undefined) setPrevPrompts(prev => [...prev, input]);
+
+    // Call runChat with full history
+    response = await runChat(userPrompt, newHistory);
+
+    // After getting response, add to history
+    setChatHistory(h => ([
+      ...h,
+      { role: 'model', parts: [{ text: response }] }
+    ]));
 
     try {
 
@@ -56,6 +69,7 @@ const ContextProvider = (props) => {
     } finally {
       setLoading(false);
       setInput("");
+      setChatHistory(h => [...h]);
     }
   };
 
@@ -69,8 +83,11 @@ const ContextProvider = (props) => {
     loading,
     resultData,
     input,
-    setInput, 
+    setInput,
+    chatHistory,
+    setChatHistory
   };
+
 
   return (
     <appContext.Provider value={contextValue}>{props.children}</appContext.Provider>
