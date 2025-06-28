@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
@@ -7,6 +7,13 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Users, BookOpen, Briefcase, GraduationCap } from 'lucide-react';
 
 const NewLandingPage = () => {
+
+const navigate = useNavigate();
+
+  const goTOLogin=()=>{
+   navigate('/type');
+  }
+
   return (
     <div className="relative w-full min-h-screen bg-gradient-to-b from-white to-blue-50 flex flex-col items-center">
       {/* Navbar */}
@@ -167,9 +174,9 @@ const NewLandingPage = () => {
                 </h2>
                 <button className="w-full py-3 px-4 flex items-center justify-center space-x-3 border-2 border-gray-300 rounded-xl hover:border-gray-400 transition-colors">
                   <img src="/googleIcon.png" alt="Google" className="w-6 h-6" />
-                  <span className="text-gray-700 font-medium">Continue with Google</span>
+                  <span onClick={goTOLogin} className="text-gray-700 font-medium">Continue with Google</span>
                 </button>
-                <button className="w-full py-3 px-4 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors">
+                <button onClick={goTOLogin} className="w-full py-3 px-4 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors">
                   Sign in with Email
                 </button>
                 <p className="text-sm text-gray-600 text-center">

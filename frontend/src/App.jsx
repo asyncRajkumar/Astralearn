@@ -40,6 +40,7 @@ import CreateCoursePage from "./aiTutor/pages/CreateCoursePage";
 import CourseLibraryPage from "./aiTutor/pages/CourseLibraryPage";
 import CourseDetailPage from "./aiTutor/pages/CourseDetailPage";
 import ModuleDetailPage from "./aiTutor/pages/ModuleDetailPage";
+import Analytics from "./components/profileComponents/Analytics";
 
 const clientId = import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID;
 
@@ -81,6 +82,7 @@ function App() {
 								<Route path='/resetPassword' element={authUser ? <HomePage /> : <ResetPassword />} />
 								<Route path='/messages' element={authUser ? <MessageRoom /> : <Navigate to={"/"} />} />
 								<Route path='/internships' element={authUser ? <Internship /> : <Navigate to={"/"} />} />
+								<Route path='/analytics' element={authUser ? <Analytics/> : <Navigate to={"/"} />} />
 							</Route>
 							<Route path="/landingpage" element={<NewLandingPage />} />
 							<Route path="/type" element={!authUser ? <LandingPage /> : <Navigate to='/' />} />

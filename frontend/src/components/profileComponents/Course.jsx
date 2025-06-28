@@ -15,11 +15,11 @@ const Course = ({ user, isOwnProfile }) => {
     const getCourses = async () => {
         try {
             setLoading(true);
-            const res = await axios.get(`http://localhost:5001/api/v1/course/${user._id}`, { withCredentials: true });
+            const res = await axios.get(`http://localhost:5001/api/v1/course/user/${user._id}`, { withCredentials: true });
             setCourses(res.data.courses || []);
         } catch (error) {
             console.error("Error fetching courses:", error);
-            toast.error("Failed to load courses");
+            toast.error("Failed to load courses",{id:1});
         } finally {
             setLoading(false);
         }

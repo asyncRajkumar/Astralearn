@@ -22,6 +22,16 @@ export const getSuggestedConnections = async (req, res) => {
 	}
 };
 
+export const getAllUsers = async (req, res) => {
+	try {
+		const users = await User.find({}, "-password"); // Exclude password
+		res.status(200).json({ status: "success", users });
+	} catch (error) {
+		res.status(500).json({ status: "error", message: error.message });
+	}
+};
+
+
 export const getPublicProfile = async (req, res) => {
 	try {
 		const user = await User.findOne({ username: req.params.username }).select("-password")
