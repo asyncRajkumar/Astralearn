@@ -66,7 +66,7 @@ const Sidebar = () => {
   };
 
 
-
+  console.log("Chat history added");
   // Listen for new chat event from Home
   useEffect(() => {
     const listener = () => handleNewChat();
