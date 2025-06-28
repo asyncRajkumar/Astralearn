@@ -39,14 +39,14 @@ const ProfilePage = () => {
     },
   });
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setIsFlipping(true);
-      setTimeout(() => setIsFlipping(false), 600); // Animation duration
-    }, 5000);
+  // useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     setIsFlipping(true);
+  //     setTimeout(() => setIsFlipping(false), 600); // Animation duration
+  //   }, 5000);
 
-    return () => clearInterval(interval);
-  }, []);
+  //   return () => clearInterval(interval);
+  // }, []);
 
   if (isLoading || isUserProfileLoading) {
     return (

@@ -137,7 +137,7 @@ const ProfileHeader = ({ userData, isOwnProfile, isFlipping }) => {
             </div>
 
             {/* Add the animation style */}
-            <style jsx global>{`
+            <style>{`
                 @keyframes coin-flip {
                     0% { transform: rotateY(0); }
                     50% { transform: rotateY(90deg); }

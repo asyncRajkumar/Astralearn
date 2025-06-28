@@ -18,6 +18,12 @@ const NetworkPage = () => {
 		queryFn: () => axiosInstance.get("/connections"),
 	});
 
+		const { data: onlineConnection } = useQuery({
+		queryKey: ["onlineConnection"],
+		queryFn: () => axiosInstance.get("/users/"),
+	});
+	// console.log(onlineConnection)
+
 	return (
 		<div className='grid grid-cols-1 lg:grid-cols-4 gap-6'>
 			<div className='hidden lg:block col-span-1 lg:col-span-1'>
@@ -48,7 +54,7 @@ const NetworkPage = () => {
 							</p>
 						</div>
 					)}
-					{connections?.data?.length > 0 && (
+					{connections?.data?.length > 0 ? (
 						<div className='mb-8'>
 							<h2 className='text-xl font-semibold mb-4'>My Connections</h2>
 							<div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
@@ -57,7 +63,17 @@ const NetworkPage = () => {
 								))}
 							</div>
 						</div>
-					)}
+					)
+				:<div className='mb-8'>
+							<h2 className='text-xl font-semibold mb-4'>Other Users</h2>
+							<div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+								{onlineConnection?.data?.users.map((connection) => (
+									<UserCard key={connection._id} user={connection} isConnection={true} />
+								))}
+								
+							</div>
+						</div>
+				}
 				</div>
 			</div>
 		</div>

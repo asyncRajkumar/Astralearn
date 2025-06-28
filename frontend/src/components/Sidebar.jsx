@@ -39,7 +39,7 @@ export default function Sidebar({ user }) {
       </div>
 
       {/* Learning Path Section */}
-      <div className="pt-4 border-t border-t-black">
+      {/* <div className="pt-4 border-t border-t-black">
         {
           user.type === 'Seeker'?(
             <>
@@ -83,7 +83,7 @@ export default function Sidebar({ user }) {
             </>
           )
         }
-      </div>
+      </div> */}
 
       {/* Additional Links */}
       <div className="border-t border-t-black my-4 py-2 text-center">
