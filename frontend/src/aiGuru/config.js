@@ -16,7 +16,7 @@ import {
   };
   
   
-  async function runChat(prompt) {
+  async function runChat(prompt, history = []) {
 	const genAI = new GoogleGenerativeAI(API_KEY);
 	const model = genAI.getGenerativeModel({ model: MODEL_NAME });
   
@@ -65,7 +65,7 @@ import {
 	const chat = model.startChat({
 	  generationConfig,
 	  safetySettings,
-	  history: [],
+	  history: history,
 	  systemInstruction,
 	});
   
