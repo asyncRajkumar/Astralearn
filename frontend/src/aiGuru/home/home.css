@@ -3,6 +3,7 @@
 	min-height: 100vh;
 	padding-bottom: 15vh;
 	position: relative;
+	/* overflow: hidden; */
 }
 
 .main .nav {
@@ -381,7 +382,7 @@ border-bottom-right-radius:0 ;
 
 .chat-history {
     overflow-y: auto;
-    height: calc(100% - 150px);
+    height: calc(100% - 140px);
     padding: 20px;
 }
 
@@ -400,3 +401,75 @@ border-bottom-right-radius:0 ;
     color: #888;
     margin-top: 5px;
 }
+
+.chat-history {
+    overflow-y: auto;
+    flex: 1;
+    padding: 20px;
+}
+
+.chat-message {
+    margin-bottom: 20px;
+}
+
+.message-content {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+.message-content img{
+    border-radius: 100px;
+	width: 50px;
+}
+
+.message-text {
+    flex: 1;
+}
+
+.timestamp {
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+}
+
+.loader {
+    display: flex;
+    gap: 5px;
+}
+
+.loader hr {
+    width: 5px;
+    height: 20px;
+    background: #4a6fa5;
+    border: none;
+    border-radius: 5px;
+    animation: loader 1s infinite alternate;
+}
+
+@keyframes loader {
+    from { height: 10px; opacity: 0.5; }
+    to { height: 20px; opacity: 1; }
+}
+
+/* ONLY ADD THESE LINES TO YOUR EXISTING CSS */
+/* This will fix scrolling without changing any other design */
+.main-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 150px); /* Matches your existing layout */
+    overflow: hidden;
+}
+
+.chat-history {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    /* scrollbar-color: #4a6fa5 #f0f0f0; */
+}
+
+.chat-history::-webkit-scrollbar-thumb {
+display: none;
+
+}
+
