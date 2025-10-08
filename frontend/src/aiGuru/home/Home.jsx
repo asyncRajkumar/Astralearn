@@ -209,9 +209,11 @@ const addMessageToSession = async (title, sessionId, messageObj) => {
                                         src={msg.type === 'user' ? assets.user_icon : assets.gemini_icon}
                                         alt={msg.type}
                                     />
+                                   { console.log(msg.title)}
+                                     
                                     <div className='message-text'>
                                         {msg.type === 'user'
-                                            ? <p>{msg.content}</p>
+                                            ? <p>{msg.content || msg.title}</p>
                                             : <MarkdownRenderer content={msg.content} />}
                                         <div className="timestamp">{msg.timestamp}</div>
                                     </div>

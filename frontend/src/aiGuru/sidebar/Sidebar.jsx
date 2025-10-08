@@ -91,56 +91,62 @@ const Sidebar = () => {
     setConversationHistory([]);
   };
 
-  const handleSessionClick = async (session) => {
-    try {
-      if (session.id) {
-        setActiveSession(session.id);
-        setConversationHistory(session.history || []);
-        return;
-      }
-
-      const sessionId = session._id;
-      setActiveSession(sessionId);
-
-      const response = await axiosInstance.get(`/guru/${sessionId}`);
-      const conversations = response.data?.conversations || [];
-
-      const history = conversations.flatMap(convo => convo.history || []);
-
-      const formattedHistory = history.map(msg => ({
-        type: msg.type === "User" ? "user" : "ai",
-        content: msg.content,
-        timestamp: msg.timestamp
-      }));
-
-      setConversationHistory(formattedHistory);
-
-      // Optional: Sync backend session title with frontend display
-      const sessionWithTitle = {
-        ...session,
-        title: conversations?.[0]?.title || 'Untitled Chat',
-        history: formattedHistory,
-        conversations: conversations
-      };
-
-      const updatedSessions = sessions.map(s =>
-        (s._id || s.id) === (session._id || session.id)
-          ? sessionWithTitle
-          : s
-      );
-
-      setSessions(updatedSessions);
-
-    } catch (err) {
-      console.error("Error loading session:", err);
+const handleSessionClick = async (session) => {
+  try {
+    // For local session (not from backend)
+    if (session.id) {
+      setActiveSession(session.id);
+      setConversationHistory(session.history || []);
+      return;
     }
-  };
+
+    const sessionId = session._id;
+    setActiveSession(sessionId);
+
+    // Fetch session data from backend
+    const response = await axiosInstance.get(`/guru/${sessionId}`);
+
+    const { title, conversations = [] } = response.data;
+
+    // Flatten the messages
+    const history = conversations.flatMap(convo => convo.history || []);
+
+    const formattedHistory = history.map(msg => ({
+      type: msg.type === "User" ? "user" : "ai",
+      content: msg.content,
+      timestamp: msg.timestamp
+    }));
+
+    // Set history in context
+    setConversationHistory(formattedHistory);
+
+    // Sync backend session title with frontend state
+    const sessionWithTitle = {
+      ...session,
+      title: title || 'Untitled Chat',
+      history: formattedHistory,
+      conversations: conversations
+    };
+
+    const updatedSessions = sessions.map(s =>
+      (s._id || s.id) === (session._id || session.id)
+        ? sessionWithTitle
+        : s
+    );
+
+    setSessions(updatedSessions);
+
+  } catch (err) {
+    console.error("Error loading session:", err);
+  }
+};
+
 
   const getSessionTitle = (session) => {
     if (session.conversations) {
       return session.conversations?.[0]?.title || 'Untitled Chat';
     }
-    const firstUserMsg = session.history?.find(m => m.type === 'user');
+    const firstUserMsg = session.history?.find(m => m.type === 'User');
     return firstUserMsg?.content
       ? firstUserMsg.content.slice(0, 26) + (firstUserMsg.content.length > 26 ? '...' : '')
       : session.title || 'New Chat';

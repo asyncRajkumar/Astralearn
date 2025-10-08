@@ -24,6 +24,12 @@ const conversationSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  type: {
+    type: String,
+    // enum: ['User', 'AI Guru']
+    default:'user'
+    // required: true
+  },
   history: [messageSchema]
 }, { _id: false });
 

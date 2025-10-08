@@ -47,12 +47,18 @@ export const getSession = async (req, res) => {
       return res.status(404).json({ message: 'Session not found' });
     }
 
-    res.json(session);
+    // Return only required fields (title + conversations)
+    res.json({
+      _id: session._id,
+      title: session.title || 'Untitled Chat',
+      conversations: session.conversations || []
+    });
   } catch (error) {
     console.error('Error fetching session:', error);
     res.status(500).json({ message: error.message });
   }
 };
+
 
 // ✅ Add a new titled conversation with history to a session
 export const addConversationToSession = async (req, res) => {
